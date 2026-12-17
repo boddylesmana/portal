@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TidarNet - Prototipe Lokal</title>
+  <meta name="description" content="Prototipe antarmuka layanan internet untuk pengembangan lokal.">
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar" id="navbar">
+    <a class="brand" href="#beranda" aria-label="Beranda">
+      <img src="assets/logo.png" alt="TidarNet" class="brand-logo">
+    </a>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
+      <a class="active" href="#beranda">Beranda</a>
+      <a href="#layanan">Layanan</a>
+      <a href="#paket">Paket</a>
+      <a href="#kontak">Kontak</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="beranda">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-content">
+        <img src="assets/logo2.png" alt="TidarNet" class="hero-logo">
+        <p class="eyebrow">INTERNET UNTUK CERITA</p>
+        <h1>TUMBUH <span>•</span> BERSINERGI <span>•</span> BERKELANJUTAN</h1>
+        <p class="hero-copy">Solusi internet cepat, stabil, dan terhubung untuk rumah serta bisnis.</p>
+
+        <div class="social-bar" aria-label="Media sosial">
+          <a href="#" aria-label="Website"><i class="fa-solid fa-globe"></i><span>Website</span></a>
+          <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i><span>Facebook</span></a>
+          <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i><span>Instagram</span></a>
+          <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i><span>TikTok</span></a>
+          <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i><span>YouTube</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="layanan">
+      <p class="eyebrow dark">LAYANAN</p>
+      <h2>Terhubung untuk semua kebutuhan</h2>
+      <div class="cards">
+        <article class="card"><i class="fa-solid fa-wifi"></i><h3>Internet Rumah</h3><p>Aktivitas harian menjadi lancar dengan koneksi stabil.</p></article>
+        <article class="card"><i class="fa-solid fa-building"></i><h3>Internet Bisnis</h3><p>Koneksi andal untuk operasional perusahaan Anda.</p></article>
+        <article class="card"><i class="fa-solid fa-house-signal"></i><h3>SmartHome</h3><p>Perangkat rumah terhubung dalam satu ekosistem.</p></article>
+      </div>
+    </section>
+
+    <section class="section section-dark" id="paket">
+      <p class="eyebrow">PAKET INTERNET</p>
+      <h2>Pilih kebutuhan koneksi Anda</h2>
+      <div class="cards">
+        <article class="card dark-card"><h3>Dasar</h3><strong>Mulai 50 Mbps</strong><p>Untuk browsing, streaming, dan keluarga.</p></article>
+        <article class="card dark-card featured"><h3>Populer</h3><strong>Mulai 100 Mbps</strong><p>Untuk kerja, kelas daring, dan hiburan.</p></article>
+        <article class="card dark-card"><h3>Bisnis</h3><strong>Dedicated</strong><p>Bandwidth dan dukungan untuk kebutuhan korporasi.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="kontak">
+      <p class="eyebrow dark">KONTAK</p>
+      <h2>Siap membantu Anda terhubung</h2>
+      <a class="cta" href="https://wa.me/" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Hubungi via WhatsApp</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Prototipe lokal. Konten dan aset merupakan implementasi demo.</p>
+  </footer>
+
+  <a class="whatsapp-float" href="https://wa.me/" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <i class="fa-brands fa-whatsapp"></i>
+  </a>
+
+  <script src="script.js"></script>
+<script src="../../lib/beranda.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0c0f14">
+  <title>Flowerholo</title>
+  <meta name="description" content="Lukis bunga dan rasi bintang di udara dengan jari Anda.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='%23ff8f7a'%3E%3Ccircle cx='24' cy='11' r='8'/%3E%3Ccircle cx='36' cy='20' r='8'/%3E%3Ccircle cx='32' cy='34' r='8'/%3E%3Ccircle cx='16' cy='34' r='8'/%3E%3Ccircle cx='12' cy='20' r='8'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='6' fill='%23ffd45e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage" id="stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="canvas"></canvas>
+
+    <section class="start" id="start">
+      <div class="bouquet" id="bouquet" aria-hidden="true"></div>
+      <h1>Flowerholo</h1>
+      <p>Lukis bunga di udara dengan telunjuk, lalu buka telapak tangan untuk menebarkannya. Ada juga mode rasi bintang.</p>
+      <p class="error" id="error" hidden></p>
+      <div class="start-actions">
+        <button class="btn primary" id="startCamera">Mulai kamera</button>
+        <button class="btn" id="startPointer">Coba tanpa kamera</button>
+      </div>
+      <p class="fineprint">Video kamera diproses di perangkat Anda dan tidak dikirim ke mana pun.</p>
+    </section>
+
+    <div class="ui" id="ui" hidden>
+      <nav class="wands" aria-label="Pilih mode">
+        <button class="wand" data-mode="flowers" title="Bunga" aria-label="Bunga">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="5.6" r="3.6"/><circle cx="18" cy="10" r="3.6"/><circle cx="15.8" cy="17" r="3.6"/><circle cx="8.2" cy="17" r="3.6"/><circle cx="6" cy="10" r="3.6"/></g><circle cx="12" cy="12" r="2.6" fill="#0c0f14"/></svg>
+        </button>
+        <button class="wand" data-mode="stars" title="Rasi bintang" aria-label="Rasi bintang">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2l2 7.6L21.5 12 14 14.4 12 22l-2-7.6L2.5 12 10 9.6z"/><circle cx="19.5" cy="5" r="1.4" fill="currentColor"/></svg>
+        </button>
+      </nav>
+
+      <button class="chip skeleton-toggle" id="skeletonToggle" aria-pressed="true" title="Tampilkan/sembunyikan kerangka tangan (S)">Kerangka</button>
+
+      <div class="rec" id="rec" hidden><span class="dot"></span><span id="recTime">00:00</span></div>
+      <div class="toast" id="toast" hidden></div>
+      <div class="hud" id="hud"></div>
+
+      <div class="camera-bar">
+        <div class="pointer-tools" id="pointerTools" hidden>
+          <button class="chip" id="scatterBtn">Tebar</button>
+          <button class="chip" id="lightBtn" hidden>Nyalakan</button>
+        </div>
+        <div class="capture-modes" role="tablist" aria-label="Mode rekam">
+          <button role="tab" data-capture="photo" class="on" aria-selected="true">FOTO</button>
+          <button role="tab" data-capture="video" aria-selected="false">VIDEO</button>
+        </div>
+        <button class="shutter photo" id="shutter" aria-label="Ambil foto"><span class="inner"></span></button>
+      </div>
+    </div>
+
+    <div class="flash" id="flash" hidden aria-hidden="true"></div>
+  </main>
+  <script src="js/art.js"></script>
+  <script src="js/main.js"></script>
+<script src="../../lib/beranda.js"></script>
+</body>
+</html>

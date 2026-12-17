@@ -1,0 +1,1853 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#2a1a4a">
+<title>Minion Survivor</title>
+<style>
+  html,body{margin:0;height:100%;background:#1c1233;overflow:hidden;touch-action:none;
+    font-family:system-ui,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;color:#fff}
+  canvas#c{display:block;width:100vw;height:100vh;height:100dvh}
+  .top{position:fixed;top:22px;right:12px;display:flex;gap:8px;z-index:5}
+  .top button{width:42px;height:42px;border-radius:12px;border:2px solid #1d2b53;background:#ffd93b;color:#1d2b53;
+    font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #1d2b53}
+  .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;
+    background:rgba(20,10,40,.72);backdrop-filter:blur(3px);z-index:10;padding:16px;box-sizing:border-box;text-align:center}
+  .ov.show{display:flex}
+  h1{margin:0 0 6px;font-size:clamp(34px,8vw,64px);color:#ffd93b;text-shadow:0 4px 0 #1d2b53,0 0 24px rgba(255,217,59,.4);letter-spacing:1px}
+  h2{margin:0 0 14px;font-size:clamp(28px,6vw,46px);color:#ffd93b;text-shadow:0 3px 0 #1d2b53}
+  p{margin:6px 0;max-width:560px;line-height:1.45;color:#e8ddff}
+  .big{margin-top:18px;padding:14px 44px;font-size:24px;font-weight:900;border:3px solid #1d2b53;border-radius:16px;
+    background:#ffd93b;color:#1d2b53;cursor:pointer;box-shadow:0 5px 0 #1d2b53}
+  .big:active{transform:translateY(3px);box-shadow:0 2px 0 #1d2b53}
+  .keys{font-size:14px;color:#b9a8e6}
+  .stats{display:grid;grid-template-columns:auto auto;gap:4px 18px;font-size:18px;margin:10px 0}
+  .stats b{color:#ffd93b;text-align:left}
+  .stats span{text-align:right}
+  .cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:760px}
+  .card{width:210px;min-height:170px;padding:14px;border-radius:16px;border:3px solid #1d2b53;background:#fff8dc;color:#1d2b53;
+    cursor:pointer;box-shadow:0 5px 0 #1d2b53;text-align:left;font:inherit;display:flex;flex-direction:column;gap:6px;transition:transform .1s}
+  .card:hover{transform:translateY(-4px)}
+  .card .ic{font-size:34px}
+  .card .nm{font-weight:900;font-size:18px}
+  .card .lv{font-size:12px;font-weight:800;background:#1d2b53;color:#ffd93b;border-radius:8px;padding:2px 8px;align-self:flex-start}
+  .card .lv.new{background:#e94f37;color:#fff}
+  .card .ds{font-size:14px;line-height:1.35}
+  .card .k{margin-top:auto;font-size:11px;opacity:.5}
+  @media (max-width:520px){.card{width:100%;min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.card .ds{width:100%}.card .k{display:none}}
+  #pv{width:300px;height:130px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .big.alt{background:#fff8dc;font-size:20px;padding:14px 26px}
+  #dashBtn{position:fixed;right:22px;bottom:34px;width:78px;height:78px;border-radius:50%;border:3px solid #1d2b53;
+    background:rgba(255,217,59,.85);color:#1d2b53;font-size:15px;font-weight:900;z-index:5;display:none;box-shadow:0 4px 0 #1d2b53;touch-action:none}
+  #dashBtn.cd{opacity:.35}
+  @media (hover:hover) and (pointer:fine){#dashBtn{display:none!important}}
+  .shop{display:flex;flex-direction:column;gap:8px;width:min(520px,100%);max-height:55vh;overflow:auto}
+  .srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:3px solid #1d2b53;background:#fff8dc;color:#1d2b53;text-align:left}
+  .srow .ic{font-size:28px}
+  .srow .inf{flex:1;font-size:13px;line-height:1.3}
+  .srow .inf b{font-size:16px;display:block}
+  .srow button{padding:8px 12px;border-radius:10px;border:2px solid #1d2b53;background:#ffd93b;color:#1d2b53;font-weight:900;font-size:15px;cursor:pointer;white-space:nowrap}
+  .srow button:disabled{background:#cfc8b0;opacity:.6;cursor:default}
+  #coinTxt{font-size:22px;font-weight:900;color:#ffd93b;margin-bottom:10px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top">
+  <button id="muteBtn" title="Suara (M)">♪</button>
+  <button id="pauseBtn" title="Pause (P)">II</button>
+</div>
+
+<div class="ov show" id="menu">
+  <h1>MINION SURVIVOR</h1>
+  <canvas id="pv" width="600" height="260"></canvas>
+  <p>Gerombolan <b style="color:#c69bff">minion ungu jahat</b> datang menyerbu! Bertahan hidup selama <b>30 menit</b>
+     bersama <b style="color:#7dff9a">minion sahabatmu</b>. Senjatamu menembak otomatis. Kumpulkan kristal untuk naik level dan pilih upgrade.
+     Kalahkan <b style="color:#ffd93b">minion elit</b> demi peti harta, isi meteran <b style="color:#ffe135">Demam Pisang</b>, dan kumpulkan koin untuk belanja di Toko.
+     Di menit 20 <b style="color:#ff5c8a">Raja Minion Ungu</b> muncul, dan di menit 25 dalang sebenarnya turun tangan:
+     <b style="color:#ff4fd8">PROFESOR GULITA</b> dengan Mega-Robotnya — super villain 3 fase. Kalahkan dia atau bertahan sampai habis waktu!</p>
+  <p class="keys">Gerak: WASD / panah • Dash: Spasi • HP: geser jari + tombol DASH • Pause: P • Suara: M</p>
+  <p class="keys" id="bestTxt"></p>
+  <div class="row">
+    <button class="big" id="playBtn">MAIN!</button>
+    <button class="big alt" id="shopBtn">TOKO 🪙</button>
+    <button class="big alt" id="pracBtn">LATIHAN BOSS 🤖</button>
+  </div>
+</div>
+
+<div class="ov" id="shop">
+  <h2>TOKO PISANG</h2>
+  <div id="coinTxt"></div>
+  <div class="shop" id="shopList"></div>
+  <button class="big" id="shopBack">KEMBALI</button>
+</div>
+
+<div class="ov" id="lvl">
+  <h2 id="lvlTitle">NAIK LEVEL!</h2>
+  <p class="keys" id="lvlSub">Pilih satu upgrade (tekan 1 / 2 / 3)</p>
+  <div class="cards" id="cards"></div>
+</div>
+
+<div class="ov" id="pause">
+  <h2>PAUSE</h2>
+  <div class="stats" id="pauseStats"></div>
+  <button class="big" id="resumeBtn">LANJUT</button>
+</div>
+
+<div class="ov" id="over">
+  <h2 id="overTitle">KAMU KALAH!</h2>
+  <p id="overMsg"></p>
+  <div class="stats" id="overStats"></div>
+  <div class="row">
+    <button class="big" id="againBtn">MAIN LAGI</button>
+    <button class="big alt" id="shopBtn2">TOKO 🪙</button>
+  </div>
+</div>
+<button id="dashBtn">DASH</button>
+
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let VW = 800, VH = 600, zoom = 1, dpr = 1;
+const WIN_TIME = 1800, VILLAIN_TIME = 1200, SUPER_TIME = 1500, STOMP_R = 240;
+const SV_SLAM = 150, SV_PULL = 230, SV_BEAM = 640;
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = innerWidth, ch = innerHeight;
+  cv.width = cw * dpr; cv.height = ch * dpr;
+  zoom = Math.max(0.55, Math.min(1.25, Math.min(cw, ch) / 640));
+  VW = cw / zoom; VH = ch / zoom;
+}
+addEventListener('resize', resize);
+resize();
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+// ================= Sprites =================
+function rr(g, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+function drawMinionShape(g, size, o) {
+  const h = size, w = size * 0.64, legH = size * 0.1;
+  const top = -h / 2, bh = h - legH, bot = top + bh;
+  g.lineJoin = 'round'; g.lineCap = 'round';
+
+  // legs & shoes
+  g.fillStyle = o.overall;
+  g.fillRect(-w * 0.3, bot - 2, w * 0.22, legH);
+  g.fillRect(w * 0.08, bot - 2, w * 0.22, legH);
+  g.fillStyle = '#222';
+  rr(g, -w * 0.36, h / 2 - legH * 0.5, w * 0.32, legH * 0.55, 3); g.fill();
+  rr(g, w * 0.04, h / 2 - legH * 0.5, w * 0.32, legH * 0.55, 3); g.fill();
+
+  // arms
+  const ay = top + bh * 0.62;
+  g.strokeStyle = o.skinDark; g.lineWidth = size * 0.08;
+  g.beginPath();
+  g.moveTo(-w / 2 + 2, ay); g.lineTo(-w / 2 - size * 0.1, ay + size * 0.12);
+  g.moveTo(w / 2 - 2, ay); g.lineTo(w / 2 + size * 0.1, ay + size * 0.12);
+  g.stroke();
+  g.fillStyle = '#222';
+  g.beginPath(); g.arc(-w / 2 - size * 0.1, ay + size * 0.13, size * 0.055, 0, 7); g.fill();
+  g.beginPath(); g.arc(w / 2 + size * 0.1, ay + size * 0.13, size * 0.055, 0, 7); g.fill();
+
+  // body + overall + goggle strap (clipped)
+  const ovY = top + bh * 0.72, gy = top + bh * 0.33;
+  g.save();
+  rr(g, -w / 2, top, w, bh, w / 2); g.fillStyle = o.body; g.fill(); g.clip();
+  g.fillStyle = 'rgba(0,0,0,.09)'; g.fillRect(w / 2 - w * 0.2, top, w * 0.2, bh);
+  g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(-w / 2 + w * 0.1, top + bh * 0.12, w * 0.09, bh * 0.45);
+  g.fillStyle = o.overall;
+  g.fillRect(-w / 2, ovY, w, bh);
+  g.fillRect(-w * 0.26, ovY - bh * 0.1, w * 0.52, bh * 0.1 + 1);
+  g.fillStyle = 'rgba(0,0,0,.2)'; rr(g, -w * 0.14, ovY + bh * 0.05, w * 0.28, bh * 0.08, 2); g.fill();
+  g.fillStyle = '#222'; g.fillRect(-w / 2, gy - size * 0.035, w, size * 0.07);
+  g.restore();
+  rr(g, -w / 2, top, w, bh, w / 2);
+  g.strokeStyle = o.outline; g.lineWidth = Math.max(1.5, size * 0.035); g.stroke();
+
+  // straps
+  g.strokeStyle = o.overall; g.lineWidth = size * 0.05;
+  g.beginPath();
+  g.moveTo(-w * 0.22, ovY - bh * 0.09); g.lineTo(-w * 0.45, ovY - bh * 0.24);
+  g.moveTo(w * 0.22, ovY - bh * 0.09); g.lineTo(w * 0.45, ovY - bh * 0.24);
+  g.stroke();
+
+  // goggles
+  const eyes = o.eyes === 2 ? [-w * 0.21, w * 0.21] : [0];
+  const er = o.eyes === 2 ? w * 0.22 : w * 0.3;
+  for (const ex of eyes) {
+    g.fillStyle = '#a7b0ba'; g.strokeStyle = '#4a4f57'; g.lineWidth = size * 0.03;
+    g.beginPath(); g.arc(ex, gy, er, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(ex, gy, er * 0.72, 0, 7); g.fill();
+    g.fillStyle = o.iris; g.beginPath(); g.arc(ex + er * 0.1, gy + er * 0.05, er * 0.38, 0, 7); g.fill();
+    g.fillStyle = '#111'; g.beginPath(); g.arc(ex + er * 0.12, gy + er * 0.05, er * 0.18, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(ex + er * 0.25, gy - er * 0.12, er * 0.1, 0, 7); g.fill();
+  }
+
+  // mouth
+  const my = gy + er + size * 0.08;
+  if (o.teeth) {
+    g.fillStyle = '#3a0d1f';
+    g.beginPath(); g.ellipse(0, my, w * 0.24, size * 0.065, 0, 0, 7); g.fill();
+    g.fillStyle = '#fff';
+    g.beginPath();
+    for (let i = 0; i < 4; i++) {
+      const tx = -w * 0.18 + i * w * 0.12;
+      g.moveTo(tx, my - size * 0.05); g.lineTo(tx + w * 0.06, my - size * 0.05); g.lineTo(tx + w * 0.03, my + size * 0.01);
+    }
+    g.fill();
+  } else {
+    g.strokeStyle = '#5a2d0c'; g.lineWidth = size * 0.035;
+    g.beginPath(); g.arc(0, my - size * 0.04, w * 0.2, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+  }
+
+  // hair
+  if (o.hair === 'wild') {
+    g.fillStyle = o.hairCol;
+    g.beginPath(); g.moveTo(-w * 0.38, top + size * 0.07);
+    for (let i = 0; i <= 6; i++) {
+      const px = -w * 0.38 + i * (w * 0.76 / 6);
+      g.lineTo(px - w * 0.04, top - size * (i % 2 ? 0.08 : 0.15));
+      g.lineTo(px + w * 0.05, top + size * 0.05);
+    }
+    g.closePath(); g.fill();
+  } else {
+    g.strokeStyle = o.hairCol; g.lineWidth = Math.max(1, size * 0.025);
+    g.beginPath();
+    for (let i = -2; i <= 2; i++) {
+      g.moveTo(i * w * 0.08, top + 1);
+      g.quadraticCurveTo(i * w * 0.12, top - size * 0.12, i * w * 0.18 - 2, top - size * 0.14);
+    }
+    g.stroke();
+  }
+
+  // crown (villain)
+  if (o.crown) {
+    const cb = top + size * 0.04, chh = size * 0.18, cw = w * 0.56;
+    g.fillStyle = '#ffd93b'; g.strokeStyle = '#8a6400'; g.lineWidth = size * 0.015;
+    g.beginPath();
+    g.moveTo(-cw / 2, cb); g.lineTo(-cw / 2, cb - chh * 0.9); g.lineTo(-cw / 4, cb - chh * 0.45);
+    g.lineTo(0, cb - chh); g.lineTo(cw / 4, cb - chh * 0.45); g.lineTo(cw / 2, cb - chh * 0.9); g.lineTo(cw / 2, cb);
+    g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#e94f37'; g.beginPath(); g.arc(0, cb - chh * 0.35, size * 0.025, 0, 7); g.fill();
+  }
+}
+
+const SPR = 2;
+function makeSprite(size, o, flash) {
+  const S = Math.ceil(size * 1.4 + 8);
+  const c = document.createElement('canvas');
+  c.width = c.height = S * SPR;
+  const g = c.getContext('2d');
+  g.scale(SPR, SPR); g.translate(S / 2, S / 2);
+  (o.draw || drawMinionShape)(g, size, o);
+  if (flash) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(-S, -S, S * 2, S * 2); }
+  return { c, S };
+}
+
+// Profesor Gulita di dalam Mega-Robot (super villain)
+function drawSuperShape(g, s) {
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  const ol = '#0c0716';
+  g.strokeStyle = ol; g.lineWidth = s * 0.02;
+  for (const sx of [-1, 1]) {   // kaki
+    g.fillStyle = '#3a3050'; rr(g, sx * s * 0.2 - s * 0.07, s * 0.3, s * 0.14, s * 0.16, s * 0.03); g.fill(); g.stroke();
+    g.fillStyle = '#1a1326'; rr(g, sx * s * 0.2 - s * 0.11, s * 0.42, s * 0.22, s * 0.08, s * 0.03); g.fill(); g.stroke();
+  }
+  for (const sx of [-1, 1]) {   // lengan meriam
+    g.save(); g.translate(sx * s * 0.43, s * 0.1); g.scale(sx, 1);
+    g.fillStyle = '#4a3d66'; rr(g, -s * 0.08, -s * 0.07, s * 0.26, s * 0.14, s * 0.05); g.fill(); g.stroke();
+    g.fillStyle = '#1a1326'; rr(g, s * 0.12, -s * 0.09, s * 0.08, s * 0.18, s * 0.02); g.fill(); g.stroke();
+    g.fillStyle = '#ff3b3b'; g.beginPath(); g.arc(s * 0.2, 0, s * 0.035, 0, 7); g.fill();
+    g.restore();
+  }
+  // duri bahu
+  g.fillStyle = '#c3ced9';
+  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) {
+    const a = -Math.PI / 2 + sx * (0.8 + i * 0.27), ca = Math.cos(a), sa = Math.sin(a);
+    const bx = ca * s * 0.34, by = s * 0.08 + sa * s * 0.28;
+    g.beginPath(); g.moveTo(bx - sa * s * 0.035, by + ca * s * 0.035); g.lineTo(bx + ca * s * 0.12, by + sa * s * 0.12);
+    g.lineTo(bx + sa * s * 0.035, by - ca * s * 0.035); g.closePath(); g.fill(); g.stroke();
+  }
+  // badan
+  const bg = g.createRadialGradient(-s * 0.1, -s * 0.05, s * 0.05, 0, s * 0.08, s * 0.4);
+  bg.addColorStop(0, '#6b5a94'); bg.addColorStop(1, '#241a38');
+  g.fillStyle = bg; g.lineWidth = s * 0.025;
+  g.beginPath(); g.ellipse(0, s * 0.08, s * 0.36, s * 0.3, 0, 0, 7); g.fill(); g.stroke();
+  g.save(); g.beginPath(); g.ellipse(0, s * 0.08, s * 0.36, s * 0.3, 0, 0, 7); g.clip();
+  g.fillStyle = '#ffd93b'; g.fillRect(-s * 0.4, s * 0.27, s * 0.8, s * 0.05);   // sabuk bahaya
+  g.fillStyle = '#1a1326';
+  for (let i = -6; i < 7; i++) {
+    const x = i * s * 0.07;
+    g.beginPath(); g.moveTo(x, s * 0.27); g.lineTo(x + s * 0.035, s * 0.27); g.lineTo(x + s * 0.005, s * 0.32); g.lineTo(x - s * 0.03, s * 0.32); g.fill();
+  }
+  g.restore();
+  // inti merah
+  const cg = g.createRadialGradient(0, s * 0.13, 1, 0, s * 0.13, s * 0.09);
+  cg.addColorStop(0, '#fff'); cg.addColorStop(0.35, '#ff5c5c'); cg.addColorStop(1, '#7a0010');
+  g.fillStyle = cg; g.lineWidth = s * 0.02; g.beginPath(); g.arc(0, s * 0.13, s * 0.085, 0, 7); g.fill(); g.stroke();
+  // kokpit kaca + pilot
+  const dy = -s * 0.2, dr = s * 0.19;
+  g.fillStyle = '#17102a'; g.beginPath(); g.arc(0, dy, dr, 0, 7); g.fill();
+  g.save(); g.beginPath(); g.arc(0, dy, dr, 0, 7); g.clip();
+  g.fillStyle = '#7a1020'; g.beginPath(); g.moveTo(-dr, dy + dr); g.lineTo(-dr * 0.55, dy + dr * 0.2); g.lineTo(0, dy + dr * 0.75);
+  g.lineTo(dr * 0.55, dy + dr * 0.2); g.lineTo(dr, dy + dr); g.fill();
+  g.fillStyle = '#b9e86a'; g.beginPath(); g.ellipse(0, dy - dr * 0.05, dr * 0.5, dr * 0.58, 0, 0, 7); g.fill();
+  g.fillStyle = '#16101f'; g.beginPath(); g.moveTo(-dr * 0.55, dy - dr * 0.3);
+  g.lineTo(-dr * 0.35, dy - dr * 0.85); g.lineTo(-dr * 0.1, dy - dr * 0.55); g.lineTo(dr * 0.1, dy - dr * 0.95);
+  g.lineTo(dr * 0.3, dy - dr * 0.55); g.lineTo(dr * 0.6, dy - dr * 0.8); g.lineTo(dr * 0.55, dy - dr * 0.3);
+  g.quadraticCurveTo(0, dy - dr * 0.6, -dr * 0.55, dy - dr * 0.3); g.fill();
+  for (const sx of [-1, 1]) {
+    g.fillStyle = '#fff36b'; g.beginPath(); g.ellipse(sx * dr * 0.21, dy - dr * 0.1, dr * 0.13, dr * 0.1, 0, 0, 7); g.fill();
+    g.fillStyle = '#d6001c'; g.beginPath(); g.arc(sx * dr * 0.19, dy - dr * 0.09, dr * 0.05, 0, 7); g.fill();
+    g.strokeStyle = '#16101f'; g.lineWidth = dr * 0.07;
+    g.beginPath(); g.moveTo(sx * dr * 0.38, dy - dr * 0.3); g.lineTo(sx * dr * 0.06, dy - dr * 0.16); g.stroke();
+  }
+  g.fillStyle = '#3a0d1f'; g.beginPath(); g.arc(0, dy + dr * 0.15, dr * 0.3, 0, Math.PI); g.fill();
+  g.fillStyle = '#fff'; g.fillRect(-dr * 0.24, dy + dr * 0.15, dr * 0.48, dr * 0.07);
+  g.restore();
+  g.fillStyle = 'rgba(140,230,255,.22)'; g.beginPath(); g.arc(0, dy, dr, 0, 7); g.fill();
+  g.strokeStyle = ol; g.lineWidth = s * 0.025; g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = s * 0.012; g.beginPath(); g.arc(0, dy, dr * 0.8, Math.PI * 1.1, Math.PI * 1.4); g.stroke();
+  g.strokeStyle = '#c3ced9'; g.lineWidth = s * 0.025;   // tanduk antena
+  for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * dr * 0.75, dy - dr * 0.7); g.quadraticCurveTo(sx * dr * 1.5, dy - dr * 1.1, sx * dr * 1.1, dy - dr * 1.7); g.stroke(); }
+}
+
+const SKIN_P = { body: '#ffd93b', outline: '#b8901a', skinDark: '#e6be20', overall: '#2f6fb5', iris: '#6b3e1e', eyes: 2, hair: 'thin', hairCol: '#222' };
+const evil = (body, outline, extra) => Object.assign({ body, outline, skinDark: body, overall: '#3b3f6b', iris: '#d63031', eyes: 1, teeth: true, hair: 'wild', hairCol: '#2a0f4a' }, extra);
+
+const ET = {
+  grunt:  { r: 14, size: 38, hp: 18,   spd: 72,  dmg: 8,  xp: 1,  skin: evil('#8e4fd1', '#4a2275') },
+  runner: { r: 11, size: 30, hp: 10,   spd: 125, dmg: 6,  xp: 1,  skin: evil('#b07be8', '#5b2f8f') },
+  brute:  { r: 24, size: 64, hp: 95,   spd: 52,  dmg: 16, xp: 6,  skin: evil('#6a2fb0', '#33125e', { eyes: 2 }) },
+  boss:   { r: 44, size: 118, hp: 1600, spd: 62, dmg: 30, xp: 60, big: true, skin: evil('#4b1a8a', '#1f0840', { overall: '#1d1d2b' }) },
+  villain:{ r: 80, size: 220, hp: 1,    spd: 58, dmg: 35, xp: 0,  big: true, skin: evil('#3a0f6e', '#14052b', { overall: '#7a1020', iris: '#ff2d2d', crown: true }) },
+  super:  { r: 92, size: 250, hp: 1,    spd: 50, dmg: 30, xp: 0,  big: true, skin: { draw: drawSuperShape } },
+  // --- musuh baru: masing-masing punya kemampuan sendiri (lihat mobAI) ---
+  spitter: { name: 'PENYEMBUR LENDIR', ai: 'spit',  r: 13, size: 36, hp: 14, spd: 62,  dmg: 6,  xp: 2, skin: evil('#5fbf4a', '#2c6b22', { overall: '#2b4a2a', iris: '#f4d03f', hairCol: '#1f4a18' }) },
+  bomber:  { name: 'MINION PELEDAK',   ai: 'bomb',  r: 13, size: 36, hp: 16, spd: 108, dmg: 6,  xp: 2, skin: evil('#f0702e', '#8a3408', { overall: '#222', iris: '#ffe135', hairCol: '#5a1a00' }) },
+  splitter:{ name: 'MINION PEMBELAH',  r: 20, size: 54, hp: 55, spd: 60,  dmg: 12, xp: 3, bar: true, skin: evil('#ff7ac0', '#a12e6c', { overall: '#7a2456', eyes: 2, hairCol: '#7a1f52' }) },
+  mini:    { r: 9,  size: 24, hp: 7,  spd: 118, dmg: 5,  xp: 1, skin: evil('#ffa6d5', '#a12e6c', { overall: '#7a2456', hairCol: '#7a1f52' }) },
+  ghost:   { name: 'MINION HANTU',     ai: 'ghost', r: 14, size: 40, hp: 22, spd: 78,  dmg: 10, xp: 3, skin: evil('#c9f3f7', '#5aa5ad', { overall: '#8fcfd6', iris: '#18c7d6', hairCol: '#e8fdff' }) },
+  shield:  { name: 'MINION BAJA',      r: 20, size: 54, hp: 70, spd: 46,  dmg: 14, xp: 5, bar: true, armor: 0.5, skin: evil('#8798ab', '#3d4a5a', { overall: '#2d3742', eyes: 2, iris: '#ff8c1a', hairCol: '#2d3742' }) },
+};
+// [jenis, muncul mulai detik ke-, batas jumlah yang hidup bersamaan]
+const NEW_MOBS = [['spitter', 90, 10], ['bomber', 150, 12], ['splitter', 240, 14], ['ghost', 330, 22], ['shield', 420, 18]];
+const BOMB_R = 80;
+const SKIN_B = Object.assign({}, SKIN_P, { eyes: 1, overall: '#2f9e6b', iris: '#2e7d32' });
+const PSPR = makeSprite(46, SKIN_P), PSPR_F = makeSprite(46, SKIN_P, true);
+const BSPR = makeSprite(38, SKIN_B);
+for (const k in ET) { ET[k].spr = makeSprite(ET[k].size, ET[k].skin); ET[k].sprF = makeSprite(ET[k].size, ET[k].skin, true); }
+
+// ================= Audio =================
+let ac, muted = false, gemPitch = 0, gemPitchT = 0;
+const lastS = {};
+function tone(f, d, type = 'square', vol = 0.04, slide = 0) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), now = ac.currentTime;
+    o.type = type; o.frequency.setValueAtTime(f, now);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + d);
+    g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+    o.connect(g).connect(ac.destination); o.start(now); o.stop(now + d);
+  } catch (e) {}
+}
+function noise(d, vol) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const len = ac.sampleRate * d, buf = ac.createBuffer(1, len, ac.sampleRate), data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+    const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = vol;
+    s.buffer = buf; s.connect(f).connect(g).connect(ac.destination); s.start();
+  } catch (e) {}
+}
+function sfx(n) {
+  if (muted) return;
+  const now = performance.now(), th = { hit: 70, pop: 45, gem: 35, shoot: 90, boom: 80, zap: 90, laser: 90, spit: 120 }[n] || 0;
+  if (lastS[n] && now - lastS[n] < th) return;
+  lastS[n] = now;
+  switch (n) {
+    case 'shoot': tone(760, 0.06, 'triangle', 0.02, 520); break;
+    case 'hit': tone(220, 0.05, 'square', 0.015, 140); break;
+    case 'pop': tone(520, 0.08, 'square', 0.022, 180); break;
+    case 'gem': tone(900 + gemPitch * 25, 0.05, 'sine', 0.03); break;
+    case 'lvl': [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.16, 'triangle', 0.06), i * 80)); break;
+    case 'hurt': tone(170, 0.2, 'sawtooth', 0.06, 60); break;
+    case 'boom': noise(0.35, 0.25); break;
+    case 'dash': tone(420, 0.14, 'triangle', 0.05, 1100); break;
+    case 'coin': tone(1250, 0.07, 'square', 0.02, 1700); break;
+    case 'wind': noise(0.5, 0.08); break;
+    case 'chest': [660, 880, 1320].forEach((f, i) => setTimeout(() => tone(f, 0.14, 'square', 0.04), i * 70)); break;
+    case 'fever': [523, 784, 1047, 1319, 1568].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'sawtooth', 0.04), i * 60)); break;
+    case 'heal': tone(600, 0.25, 'sine', 0.06, 1200); break;
+    case 'boss': tone(110, 0.9, 'sawtooth', 0.07, 50); break;
+    case 'zap': tone(1500, 0.12, 'sawtooth', 0.03, 240); break;
+    case 'laser': tone(1100, 0.16, 'square', 0.025, 380); break;
+    case 'ice': tone(1400, 0.3, 'sine', 0.05, 500); break;
+    case 'spit': tone(300, 0.1, 'sine', 0.03, 130); break;
+    case 'charm': [784, 988, 1175, 988].forEach((f, i) => setTimeout(() => tone(f, 0.14, 'triangle', 0.05), i * 70)); break;
+  }
+}
+
+// ================= Weapons & passives =================
+const WDEF = {
+  banana: { name: 'Pistol Pisang', ic: '🍌', max: 7,
+    desc: L => L === 1 ? 'Menembak pisang ke musuh terdekat.' : `Damage naik, ${1 + Math.floor(L / 2)} pisang per tembakan${L >= 4 ? ', tembus 3 musuh' : ''}.` },
+  tornado: { name: 'Tornado Pisang', ic: '🌪️', max: 6,
+    desc: L => L === 1 ? 'Tornado yang menyedot musuh ke tengahnya lalu mencabik-cabik mereka.' : 'Tornado lebih besar, lebih lama, lebih sering & lebih kuat.' },
+  rocket: { name: 'Bazooka Pisang', ic: '🚀', max: 6,
+    desc: L => L === 1 ? 'Roket pisang meledak dan merusak area.' : `Ledakan lebih besar, ${Math.ceil(L / 2)} roket sekaligus.` },
+  buddy: { name: 'Minion Sahabat', ic: '🤝', max: 6,
+    desc: L => L === 1 ? 'Teman minion yang ikut menembak musuh.' : `Sahabatmu menembak lebih cepat & lebih kuat${L >= 4 ? ', 2 pisang sekaligus' : ''}${L >= 6 ? ', tembus 2 musuh' : ''}.` },
+  lightning: { name: 'Petir Pisang', ic: '⚡', max: 6,
+    desc: L => L === 1 ? 'Petir menyambar musuh terdekat lalu melompat ke musuh di sekitarnya.' : `Menyambar ${2 + L} musuh berantai, lebih cepat & lebih kuat.` },
+  freeze: { name: 'Gelombang Beku', ic: '❄️', max: 6,
+    desc: L => L === 1 ? 'Gelombang es membekukan semua musuh di sekitarmu.' : 'Area es lebih luas, musuh beku lebih lama, damage naik.' },
+  charm: { name: 'Terompet Hipnotis', ic: '🎺', max: 6,
+    desc: L => L === 1 ? 'Menghipnotis musuh terkuat di dekatmu: mereka berbalik membelamu dan menggigit temannya sendiri!' : `Menghipnotis ${1 + L} musuh sekaligus, lebih lama, lebih sering & gigitan lebih sakit.` },
+  laser: { name: 'Laser Kacamata', ic: '🥽', max: 6,
+    desc: L => L === 1 ? 'Laser dari kacamatamu menembus semua musuh dalam satu garis.' : `Laser lebih tebal & kuat${L >= 4 ? ', menembak ke depan dan belakang' : ''}.` },
+};
+// repeatable bonuses, offered once the normal upgrades run out
+const XDEF = {
+  dmg:   { name: 'Pisang Super', ic: '⭐', desc: () => 'Semua damage +4% (permanen, bisa diambil berkali-kali).' },
+  maxhp: { name: 'Hati Baja', ic: '❤️', desc: () => 'Darah maksimal +10 dan pulihkan 10.' },
+  heal:  { name: 'Pisang Emas', ic: '🍌', desc: () => 'Pulihkan 40 darah.' },
+};
+const PDEF = {
+  shoes:  { name: 'Sepatu Kilat', ic: '👟', max: 5, desc: () => 'Kecepatan lari +10%.' },
+  hp:     { name: 'Kue Pisang', ic: '🎂', max: 5, desc: () => 'Darah maksimal +20 dan pulihkan 20.' },
+  magnet: { name: 'Magnet Gru', ic: '🧲', max: 5, desc: () => 'Jarak tarik kristal +30%.' },
+  regen:  { name: 'Smoothie Pisang', ic: '🥤', max: 5, desc: () => 'Pulihkan 0.6 darah per detik.' },
+  power:  { name: 'Otot Minion', ic: '💪', max: 5, desc: () => 'Semua damage +12%.' },
+  cool:   { name: 'Jam Turbo', ic: '⏱️', max: 5, desc: () => 'Senjata menembak 8% lebih cepat.' },
+};
+
+// ================= State =================
+let state = 'menu', time = 0, kills = 0, shake = 0, banner = null, nextSwarm = 60, bossIdx = 0, spawnAcc = 0, hurtFlash = 0;
+let enemies = [], shots = [], gems = [], pickups = [], parts = [], texts = [], booms = [];
+let eshots = [], marks = [], bolts = [], beams = [], novas = [], intro = {}, practice = false;
+const P = {}, B = { x: 0, y: 0, face: 1, walk: 0, moving: false };
+const BOSS_TIMES = [180, 360, 540, 720, 900, 1080, 1260, 1440];
+const keys = new Set();
+let joy = null;
+// vil = villain besar yang sedang hidup (Raja Ungu atau Profesor Gulita)
+// vilPhase: 0 belum, 1 raja diperingatkan, 2 raja muncul, 3 profesor diperingatkan, 4 profesor muncul
+let vil = null, vilPhase = 0, vilDead = false;
+
+let twisters = [], runCoins = 0, chestQ = 0, curChest = false, nextElite = 75, wantDash = false;
+const DASH_CD = 2.2;
+
+// upgrade permanen yang dibeli dengan koin (tersimpan antar permainan)
+const SHOP = {
+  hp:  { name: 'Darah Awal', ic: '❤️', max: 5, cost: 20, desc: '+10 darah maksimal per level' },
+  dmg: { name: 'Pisang Tajam', ic: '⚔️', max: 5, cost: 30, desc: '+5% damage per level' },
+  spd: { name: 'Kaki Lincah', ic: '👟', max: 5, cost: 20, desc: '+3% kecepatan lari per level' },
+  mag: { name: 'Magnet Awal', ic: '🧲', max: 5, cost: 15, desc: '+10% jarak tarik kristal per level' },
+  rev: { name: 'Nyawa Cadangan', ic: '💖', max: 1, cost: 150, desc: 'Hidup lagi 1x per permainan dengan 50% darah' },
+};
+let meta = { coins: 0, up: {} };
+try { meta = JSON.parse(localStorage.getItem('ms_meta')) || meta; } catch (e) {}
+meta.coins = meta.coins || 0; meta.up = meta.up || {};
+for (const k in SHOP) meta.up[k] = meta.up[k] || 0;
+function saveMeta() { try { localStorage.setItem('ms_meta', JSON.stringify(meta)); } catch (e) {} }
+
+const dmgMul = () => 1 + 0.12 * P.pass.power + 0.04 * P.bonus + 0.05 * meta.up.dmg;
+// enemy toughness: same curve as before for the first 10 minutes, then gentler
+const hpMul = () => time < 600 ? 1 + time / 100 : 7 + (time - 600) / 120;
+const cdMul = () => (1 - 0.08 * P.pass.cool) * (P.feverT > 0 ? 0.5 : 1);
+const xpNeeded = l => Math.floor(3 + (l - 1) * 2.5 + Math.pow(l - 1, 1.2));
+
+let best = { time: 0, kills: 0 };
+try { best = JSON.parse(localStorage.getItem('ms_best')) || best; } catch (e) {}
+
+function reset() {
+  Object.assign(P, {
+    x: 0, y: 0, r: 16, hp: 100, maxHp: 100, inv: 0, lvl: 1, xp: 0, xpNext: xpNeeded(1),
+    face: 1, moving: false, walk: 0, pending: 0, bonus: 0,
+    weapons: { banana: 1, buddy: 1 },
+    pass: { shoes: 0, hp: 0, magnet: 0, regen: 0, power: 0, cool: 0 },
+    wt: { banana: 0.3, rocket: 1, tornado: 0.8, buddy: 0.6, lightning: 0.5, freeze: 0.8, charm: 1, laser: 0.6 },
+    dashT: 0, dashCd: 0, dvx: 0, dvy: 0, fever: 0, feverT: 0, feverN: 0, feverNeed: 50, revive: meta.up.rev,
+  });
+  P.maxHp = P.hp = 100 + 10 * meta.up.hp;
+  twisters = []; runCoins = 0; chestQ = 0; curChest = false; nextElite = 75; wantDash = false;
+  Object.assign(B, { x: -46, y: 14, face: 1, walk: 0, moving: false });
+  enemies = []; shots = []; gems = []; pickups = []; parts = []; texts = []; booms = [];
+  eshots = []; marks = []; bolts = []; beams = []; novas = []; intro = {};
+  time = 0; kills = 0; shake = 0; nextSwarm = 60; bossIdx = 0; spawnAcc = 0; hurtFlash = 0; joy = null;
+  vil = null; vilPhase = 0; vilDead = false;
+  for (let i = 0; i < 8; i++) spawnEnemy('grunt', ...ringPos());
+  showBanner('Bertahan 30 menit!');
+}
+
+function showBanner(s, c = '#ffd93b') { banner = { s, c, life: 2.5 }; }
+
+function ringPos(extra = 0) {
+  const a = Math.random() * Math.PI * 2, d = Math.hypot(VW, VH) / 2 + 40 + extra;
+  return [P.x + Math.cos(a) * d, P.y + Math.sin(a) * d];
+}
+
+function spawnEnemy(k, x, y) {
+  const d = ET[k];
+  // the villain scales with the player's level so the fight stays fair for any build
+  const hp = k === 'villain' ? 7000 + 750 * P.lvl : k === 'super' ? 9000 + 950 * P.lvl : d.hp * (k === 'boss' ? 1 + bossIdx * 0.8 : hpMul());
+  const e = { k, x, y, r: d.r, hp, maxHp: hp, spd: d.spd * rand(0.9, 1.1), dmg: d.dmg, xp: d.xp, big: !!d.big,
+    flash: 0, kx: 0, ky: 0, face: 1, ph: Math.random() * 6, slow: 0, dead: false,
+    st: 'walk', at: 4, t: 0, n: 0, q: 4, cx: 0, cy: 0, ai: d.ai, armor: d.armor || 0, frz: 0,
+    charm: 0, cdmg: 0, biteCd: 0, t2: 0, tg: null, phs: 1, shield: 0 };
+  enemies.push(e);
+  return e;
+}
+
+// ================= Spatial grid =================
+const CELL = 64, grid = new Map();
+const ckey = (cx, cy) => cx * 100003 + cy;
+let qPad = 48;
+function buildGrid() {
+  grid.clear();
+  qPad = vil ? 110 : 48;
+  for (const e of enemies) {
+    const k = ckey(Math.floor(e.x / CELL), Math.floor(e.y / CELL));
+    let a = grid.get(k); if (!a) grid.set(k, a = []);
+    a.push(e);
+  }
+}
+function query(x, y, rad, fn) {
+  rad += qPad;
+  const x0 = Math.floor((x - rad) / CELL), x1 = Math.floor((x + rad) / CELL);
+  const y0 = Math.floor((y - rad) / CELL), y1 = Math.floor((y + rad) / CELL);
+  for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) {
+    const a = grid.get(ckey(cx, cy));
+    // hantu yang menghilang tidak bisa disentuh; musuh terhipnotis sudah jadi teman
+    if (a) for (const e of a) if (!e.dead && e.st !== 'phase' && !(e.charm > 0) && fn(e) === false) return;
+  }
+}
+
+// ================= Combat =================
+function hurt(e, dmg, kb, ax, ay) {
+  if (e.dead || e.st === 'phase' || e.charm > 0 || e.shield > 0) return;
+  dmg = Math.round(dmg * dmgMul());
+  if (e.armor) dmg = Math.max(1, Math.round(dmg * e.armor));   // minion baja: damage dikurangi, tidak bisa didorong
+  e.hp -= dmg; e.flash = 0.1;
+  if (!e.big && !e.armor) { e.kx += ax * kb; e.ky += ay * kb; }
+  if (texts.length < 60) texts.push({ x: e.x + rand(-6, 6), y: e.y - e.r, s: '' + dmg, life: 0.5, c: '#fff', sz: 14 });
+  sfx('hit');
+  if (e.hp <= 0) killEnemy(e);
+}
+
+function killEnemy(e) {
+  e.dead = true; kills++;
+  if (P.feverT <= 0) P.fever += e.big ? 15 : e.elite ? 8 : 1;
+  burst(e.x, e.y, e.big ? 40 : 7, '#a066e0', e.big ? 300 : 130);
+  sfx('pop');
+  if (e.k === 'super') { vil = null; vilDead = true; shake = 30; sfx('boom'); return; }
+  if (e.k === 'villain') {
+    vil = null; shake = 24; sfx('boom');
+    for (let i = 0; i < 10; i++) dropGem(e.x + rand(-60, 60), e.y + rand(-60, 60), 15);
+    for (let i = 0; i < 20; i++) dropCoin(e.x + rand(-70, 70), e.y + rand(-70, 70), 1);
+    pickups.push({ k: 'heal', x: e.x, y: e.y }, { k: 'chest', x: e.x - 40, y: e.y }, { k: 'chest', x: e.x + 40, y: e.y });
+    showBanner('RAJA UNGU TUMBANG! Tapi dalangnya belum muncul...', '#7dff9a');
+    return;
+  }
+  if (e.elite) {
+    pickups.push({ k: 'chest', x: e.x, y: e.y });
+    for (let i = 0; i < 5; i++) dropCoin(e.x + rand(-30, 30), e.y + rand(-30, 30), 1);
+    showBanner('ELIT KALAH! Ambil peti hartanya!', '#ffd93b'); shake = 10;
+  }
+  if (e.k === 'boss') {
+    for (let i = 0; i < 8; i++) dropGem(e.x + rand(-40, 40), e.y + rand(-40, 40), 15);
+    for (let i = 0; i < 12; i++) dropCoin(e.x + rand(-50, 50), e.y + rand(-50, 50), 1);
+    pickups.push({ k: 'heal', x: e.x, y: e.y }, { k: 'mag', x: e.x + 30, y: e.y }, { k: 'chest', x: e.x - 34, y: e.y });
+    showBanner('BOSS KALAH!', '#7dff9a'); shake = 16; sfx('boom');
+    return;
+  }
+  dropGem(e.x, e.y, e.xp);
+  if (e.k === 'splitter') {
+    for (let i = 0; i < 3; i++) {
+      const a = Math.random() * Math.PI * 2, m = spawnEnemy('mini', e.x + Math.cos(a) * 14, e.y + Math.sin(a) * 14);
+      m.kx = Math.cos(a) * 260; m.ky = Math.sin(a) * 260;
+    }
+  }
+  const r = Math.random();
+  if (r < 0.012) pickups.push({ k: 'heal', x: e.x, y: e.y });
+  else if (r < 0.016) pickups.push({ k: 'mag', x: e.x, y: e.y });
+  else if (r < 0.019) pickups.push({ k: 'nuke', x: e.x, y: e.y });
+  else if (r < 0.022) pickups.push({ k: 'clock', x: e.x, y: e.y });
+  else if (r < 0.032) dropCoin(e.x + 8, e.y, 1);
+}
+
+function dropGem(x, y, v) {
+  if (gems.length > 350) { const g = gems[Math.random() * gems.length | 0]; if (!g.c) g.v += v; return; }
+  gems.push({ x, y, v, pull: false, sp: 0 });
+}
+function dropCoin(x, y, v) {
+  if (gems.length > 350) { runCoins += v; return; }
+  gems.push({ x, y, v, pull: false, sp: 0, c: true });
+}
+
+// mengembalikan true kalau pemain benar-benar kalah (nyawa cadangan menyelamatkan sekali)
+function playerDead() {
+  if (P.hp > 0) return false;
+  if (P.revive > 0) {
+    P.revive--; P.hp = Math.ceil(P.maxHp * 0.5); P.inv = 2.5;
+    booms.push({ x: P.x, y: P.y, r: 260, life: 0.35 });
+    for (const e of enemies) {
+      const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1;
+      if (d < 300 && !e.big) { e.kx = dx / d * 700; e.ky = dy / d * 700; e.frz = 1.5; }
+    }
+    showBanner('💖 NYAWA CADANGAN! 💖', '#ff8fab'); sfx('heal'); shake = 14;
+    return false;
+  }
+  P.hp = 0; endGame(false);
+  return true;
+}
+
+function explode(x, y, rad, dmg) {
+  booms.push({ x, y, r: rad, life: 0.35 });
+  burst(x, y, 14, '#ffb347', 260);
+  sfx('boom'); shake = Math.max(shake, 5);
+  query(x, y, rad, e => {
+    const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy) || 1;
+    if (d < rad + e.r) hurt(e, dmg, 160, dx / d, dy / d);
+  });
+}
+
+function burst(x, y, n, c, pow) {
+  if (parts.length > 350) n = Math.min(n, 3);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, s = rand(0.3, 1) * pow;
+    parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(0.3, 0.7), c, r: rand(2, 4.5) });
+  }
+}
+
+function nearestEnemy(maxD, o = P) {
+  let best = null, bd = maxD * maxD;
+  for (const e of enemies) {
+    if (e.dead || e.st === 'phase' || e.charm > 0) continue;
+    const d = (e.x - o.x) ** 2 + (e.y - o.y) ** 2;
+    if (d < bd) { bd = d; best = e; }
+  }
+  return best;
+}
+
+function updateWeapons(dt) {
+  const W = P.weapons, wt = P.wt;
+
+  if (W.banana) {
+    const L = W.banana;
+    wt.banana -= dt;
+    if (wt.banana <= 0) {
+      const tgt = nearestEnemy(480);
+      if (tgt) {
+        wt.banana = Math.max(0.25, 0.72 - 0.06 * L) * cdMul();
+        const n = 1 + Math.floor(L / 2), base = Math.atan2(tgt.y - P.y, tgt.x - P.x);
+        for (let i = 0; i < n; i++) {
+          const a = base + (i - (n - 1) / 2) * 0.18;
+          shots.push({ k: 'banana', x: P.x, y: P.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520,
+            dmg: 10 + 4 * L, pierce: L >= 4 ? 3 : 1, life: 1.1, hit: new Set(), rot: 0 });
+        }
+        sfx('shoot');
+      } else wt.banana = 0.1;
+    }
+  }
+
+  if (W.buddy) {
+    const L = W.buddy;
+    wt.buddy -= dt;
+    if (wt.buddy <= 0) {
+      // the buddy focuses the villain when it is close enough, so the big fight never stalls
+      const tgt = vil && vil.st !== 'phase' && Math.hypot(vil.x - B.x, vil.y - B.y) < 520 ? vil : nearestEnemy(420, B);
+      if (tgt) {
+        wt.buddy = Math.max(0.3, 0.9 - 0.09 * L) * cdMul();
+        const n = L >= 4 ? 2 : 1, base = Math.atan2(tgt.y - B.y, tgt.x - B.x);
+        B.face = tgt.x > B.x ? 1 : -1;
+        for (let i = 0; i < n; i++) {
+          const a = base + (i - (n - 1) / 2) * 0.2;
+          shots.push({ k: 'banana', x: B.x, y: B.y, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480,
+            dmg: 7 + 4 * L, pierce: L >= 6 ? 2 : 1, life: 1, hit: new Set(), rot: 0 });
+        }
+      } else wt.buddy = 0.1;
+    }
+  }
+
+  // tornado: berjalan ke arah musuh, menyedot yang di sekitarnya dan melukai yang di dalamnya
+  if (W.tornado) {
+    const L = W.tornado;
+    wt.tornado -= dt;
+    if (wt.tornado <= 0) {
+      const tgt = nearestEnemy(520);
+      if (tgt) {
+        wt.tornado = Math.max(2.4, 5 - 0.4 * L) * cdMul();
+        const a = Math.atan2(tgt.y - P.y, tgt.x - P.x);
+        twisters.push({ x: P.x, y: P.y, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120,
+          life: 3 + 0.35 * L, rad: 44 + 7 * L, dmg: 5 + 3 * L, tk: 0 });
+        sfx('wind');
+      } else wt.tornado = 0.2;
+    }
+  }
+  for (const t of twisters) {
+    t.x += t.vx * dt; t.y += t.vy * dt; t.life -= dt; t.tk -= dt;
+    const tick = t.tk <= 0;
+    if (tick) t.tk = 0.3;
+    query(t.x, t.y, t.rad * 1.6, e => {
+      const dx = t.x - e.x, dy = t.y - e.y, d = Math.hypot(dx, dy) || 1;
+      if (d < t.rad * 1.6 + e.r && !e.big && !e.armor) { e.kx += dx / d * 900 * dt; e.ky += dy / d * 900 * dt; }
+      if (tick && d < t.rad + e.r) hurt(e, t.dmg, 0, 0, 0);
+    });
+  }
+  twisters = twisters.filter(t => t.life > 0);
+
+  if (W.rocket) {
+    const L = W.rocket;
+    wt.rocket -= dt;
+    if (wt.rocket <= 0) {
+      const pool = enemies.filter(e => !e.dead && e.st !== 'phase' && !(e.charm > 0) && Math.abs(e.x - P.x) < VW / 2 && Math.abs(e.y - P.y) < VH / 2);
+      if (pool.length) {
+        wt.rocket = Math.max(1, 2.8 - 0.25 * L) * cdMul();
+        for (let i = 0; i < Math.ceil(L / 2); i++) {
+          const tg = i === 0 && vil && pool.includes(vil) ? vil : pool[Math.random() * pool.length | 0];
+          const a = Math.atan2(tg.y - P.y, tg.x - P.x);
+          shots.push({ k: 'rocket', x: P.x, y: P.y, tx: tg.x, ty: tg.y, vx: Math.cos(a) * 400, vy: Math.sin(a) * 400,
+            dmg: 25 + 15 * L, rad: 55 + 10 * L, life: 2 });
+        }
+      } else wt.rocket = 0.3;
+    }
+  }
+
+  // petir berantai: menyambar musuh terdekat lalu melompat ke tetangganya
+  if (W.lightning) {
+    const L = W.lightning;
+    wt.lightning -= dt;
+    if (wt.lightning <= 0) {
+      let cur = nearestEnemy(430);
+      if (cur) {
+        wt.lightning = Math.max(0.7, 1.9 - 0.18 * L) * cdMul();
+        const seen = new Set(), pts = [[P.x, P.y - 10]];
+        for (let j = 0; j < 2 + L && cur; j++) {
+          const from = cur;
+          seen.add(from); pts.push([from.x, from.y]);
+          hurt(from, 14 + 7 * L, 40, 0, 0);
+          let bd = 170 * 170; cur = null;
+          query(from.x, from.y, 170, e => {
+            if (seen.has(e)) return;
+            const dd = (e.x - from.x) ** 2 + (e.y - from.y) ** 2;
+            if (dd < bd) { bd = dd; cur = e; }
+          });
+        }
+        bolts.push({ pts, life: 0.2 });
+        sfx('zap');
+      } else wt.lightning = 0.1;
+    }
+  }
+
+  // gelombang beku: membekukan musuh di sekitar pemain (boss hanya melambat)
+  if (W.freeze) {
+    const L = W.freeze, rad = 110 + 16 * L, dur = 1 + 0.25 * L;
+    wt.freeze -= dt;
+    if (wt.freeze <= 0) {
+      wt.freeze = Math.max(2.2, 4.6 - 0.4 * L) * cdMul();
+      novas.push({ x: P.x, y: P.y, r: rad, life: 0.4 });
+      sfx('ice');
+      query(P.x, P.y, rad, e => {
+        if (Math.hypot(e.x - P.x, e.y - P.y) < rad + e.r) {
+          if (e.big) e.slow = Math.max(e.slow, dur); else e.frz = dur;
+          hurt(e, 6 + 4 * L, 0, 0, 0);
+        }
+      });
+    }
+  }
+
+  // terompet hipnotis: musuh terkuat di dekat pemain berbalik jadi teman (lihat charmedAI)
+  if (W.charm) {
+    const L = W.charm;
+    wt.charm -= dt;
+    if (wt.charm <= 0) {
+      const pool = [];
+      query(P.x, P.y, 300, e => { if (!e.big && !e.elite && Math.hypot(e.x - P.x, e.y - P.y) < 300) pool.push(e); });
+      if (pool.length) {
+        wt.charm = Math.max(3, 6.5 - 0.5 * L) * cdMul();
+        pool.sort((a, b) => b.maxHp - a.maxHp);
+        for (const e of pool.slice(0, 1 + L)) {
+          e.charm = 4.5 + 0.5 * L; e.cdmg = 8 + 5 * L; e.frz = 0; e.st = 'walk'; e.kx = e.ky = 0; e.tg = null; e.t2 = 0;
+          burst(e.x, e.y, 6, '#ff8fd0', 140);
+        }
+        novas.push({ x: P.x, y: P.y, r: 300, life: 0.4, c: '255,140,210' });
+        sfx('charm');
+      } else wt.charm = 0.3;
+    }
+  }
+
+  // laser: garis lurus yang menembus semua musuh
+  if (W.laser) {
+    const L = W.laser;
+    wt.laser -= dt;
+    if (wt.laser <= 0) {
+      const tgt = nearestEnemy(460);
+      if (tgt) {
+        wt.laser = Math.max(0.8, 2.2 - 0.2 * L) * cdMul();
+        const base = Math.atan2(tgt.y - P.y, tgt.x - P.x), len = 560, w = 10 + 2 * L, cnt = enemies.length;
+        for (let b = 0; b < (L >= 4 ? 2 : 1); b++) {
+          const ux = Math.cos(base + b * Math.PI), uy = Math.sin(base + b * Math.PI);
+          for (let i = 0; i < cnt; i++) {
+            const e = enemies[i], ex = e.x - P.x, ey = e.y - P.y, along = ex * ux + ey * uy;
+            if (along < -e.r || along > len + e.r) continue;
+            if (Math.abs(ex * uy - ey * ux) < e.r + w / 2) hurt(e, 16 + 9 * L, 60, ux, uy);
+          }
+          beams.push({ x: P.x, y: P.y, ux, uy, len, w, life: 0.2 });
+        }
+        sfx('laser');
+      } else wt.laser = 0.1;
+    }
+  }
+
+  for (const s of shots) {
+    s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+    if (s.k === 'banana') {
+      s.rot += dt * 14;
+      query(s.x, s.y, 10, e => {
+        if (s.pierce <= 0 || s.hit.has(e)) return;
+        if (Math.hypot(e.x - s.x, e.y - s.y) < e.r + 8) {
+          s.hit.add(e); s.pierce--;
+          const sp = Math.hypot(s.vx, s.vy);
+          hurt(e, s.dmg, 120, s.vx / sp, s.vy / sp);
+          if (s.pierce <= 0) { s.life = 0; return false; }
+        }
+      });
+    } else {
+      let boom = Math.hypot(s.tx - s.x, s.ty - s.y) < 12 || s.life <= 0;
+      if (!boom) query(s.x, s.y, 10, e => { if (Math.hypot(e.x - s.x, e.y - s.y) < e.r + 6) { boom = true; return false; } });
+      if (boom) { explode(s.x, s.y, s.rad, s.dmg); s.life = 0; }
+      else if (Math.random() < 0.5) parts.push({ x: s.x, y: s.y, vx: rand(-20, 20), vy: rand(-20, 20), life: 0.3, c: '#ffcf6b', r: 3 });
+    }
+  }
+  shots = shots.filter(s => s.life > 0);
+}
+
+// ================= Level up =================
+const cardsEl = document.getElementById('cards');
+let curOpts = [];
+function buildOptions() {
+  const list = [];
+  for (const k in WDEF) { const l = P.weapons[k] || 0; if (l < WDEF[k].max) list.push({ t: 'w', k, l }); }
+  for (const k in PDEF) { const l = P.pass[k]; if (l < PDEF[k].max) list.push({ t: 'p', k, l }); }
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [list[i], list[j]] = [list[j], list[i]]; }
+  // new weapons are more exciting: give them a better chance to show up
+  list.sort((a, b) => (a.t === 'w' && a.l === 0 ? -0.5 : 0) - (b.t === 'w' && b.l === 0 ? -0.5 : 0) + (Math.random() - 0.5));
+  const pick = list.slice(0, 3);
+  for (const t of ['dmg', 'maxhp', 'heal']) if (pick.length < 3) pick.push({ t });
+  return pick;
+}
+function openLevelUp() {
+  state = 'lvl'; sfx('lvl');
+  curChest = chestQ > 0;
+  document.getElementById('lvlTitle').textContent = curChest ? '🎁 PETI HARTA!' : 'NAIK LEVEL!';
+  document.getElementById('lvlSub').textContent = (curChest ? 'Upgrade gratis! ' : '') + 'Pilih satu upgrade (tekan 1 / 2 / 3)';
+  curOpts = buildOptions();
+  cardsEl.innerHTML = '';
+  curOpts.forEach((o, i) => {
+    const d = o.t === 'w' ? WDEF[o.k] : o.t === 'p' ? PDEF[o.k] : XDEF[o.t];
+    const b = document.createElement('button');
+    b.className = 'card';
+    const lvTxt = o.l === undefined ? 'BONUS' : o.l === 0 ? 'BARU!' : 'Lv ' + (o.l + 1);
+    b.innerHTML = `<div class="ic">${d.ic}</div><div class="nm">${d.name}</div>
+      <div class="lv ${o.l === 0 ? 'new' : ''}">${lvTxt}</div><div class="ds">${d.desc((o.l || 0) + 1)}</div><div class="k">tekan ${i + 1}</div>`;
+    b.onclick = () => choose(i);
+    cardsEl.appendChild(b);
+  });
+  show('lvl');
+}
+function applyOpt(o) {
+  if (o.t === 'w') P.weapons[o.k] = o.l + 1;
+  else if (o.t === 'p') {
+    P.pass[o.k]++;
+    if (o.k === 'hp') { P.maxHp += 20; P.hp = Math.min(P.maxHp, P.hp + 20); }
+  } else if (o.t === 'dmg') P.bonus++;
+  else if (o.t === 'maxhp') { P.maxHp += 10; P.hp = Math.min(P.maxHp, P.hp + 10); }
+  else P.hp = Math.min(P.maxHp, P.hp + 40);
+}
+function choose(i) {
+  const o = curOpts[i];
+  if (!o || state !== 'lvl') return;
+  applyOpt(o);
+  if (curChest) chestQ--; else P.pending--;
+  if (chestQ > 0 || P.pending > 0) openLevelUp();
+  else { state = 'play'; show(null); }
+}
+function addXp(v) {
+  P.xp += v;
+  while (P.xp >= P.xpNext) { P.xp -= P.xpNext; P.lvl++; P.xpNext = xpNeeded(P.lvl); P.pending++; }
+  if (P.pending > 0 && state === 'play') openLevelUp();
+}
+
+// ================= Villain =================
+function hitPlayer(dmg) {
+  if (P.inv > 0 || P.dashT > 0) return;
+  P.hp -= dmg; P.inv = 0.45; shake = Math.max(shake, 8); hurtFlash = 0.25; sfx('hurt');
+}
+
+// Returns true while the villain is busy with an attack (so it does not walk).
+// Every attack is telegraphed on the ground first so it can be dodged.
+function villainAI(e, dt, dx, dy, d) {
+  // drops a healing banana near the player for every 25% of health it loses
+  const q = Math.ceil(e.hp / e.maxHp * 4);
+  if (q < e.q) {
+    e.q = q;
+    pickups.push({ k: 'heal', x: P.x + rand(-90, 90), y: P.y + rand(-90, 90) });
+    showBanner('RAJA UNGU MELEMAH!', '#7dff9a');
+  }
+  if (e.st === 'walk') {
+    e.at -= dt;
+    if (e.at > 0) return false;
+    e.n++;
+    if (e.n % 3 === 0) {
+      for (let i = 0; i < 6; i++) {
+        const a = i / 6 * Math.PI * 2;
+        spawnEnemy('runner', e.x + Math.cos(a) * (e.r + 30), e.y + Math.sin(a) * (e.r + 30));
+      }
+      sfx('boss'); e.at = 3;
+      return false;
+    }
+    if (d < STOMP_R + 10) { e.st = 'stompT'; e.t = 1.2; }
+    else { e.st = 'chargeT'; e.t = 0.95; e.cx = dx / d; e.cy = dy / d; }
+    return true;
+  }
+  e.t -= dt;
+  if (e.st === 'stompT') {
+    if (e.t <= 0) {
+      booms.push({ x: e.x, y: e.y, r: STOMP_R, life: 0.35 });
+      burst(e.x, e.y, 20, '#ff5c8a', 380);
+      shake = Math.max(shake, 14); sfx('boom');
+      if (d < STOMP_R + P.r) hitPlayer(28);
+      e.st = 'walk'; e.at = 3.5;
+    }
+  } else if (e.st === 'chargeT') {
+    if (e.t > 0.35) { e.cx = dx / d; e.cy = dy / d; }   // aim locks for the last moment
+    if (e.t <= 0) { e.st = 'charge'; e.t = 0.65; sfx('boss'); }
+  } else {
+    e.x += e.cx * 500 * dt; e.y += e.cy * 500 * dt;
+    if (e.t <= 0) { e.st = 'walk'; e.at = 3.5; }
+  }
+  return true;
+}
+
+// ================= Super villain: Profesor Gulita =================
+// 3 fase (berdasarkan sisa darah). Semua serangan diberi tanda dulu supaya bisa dihindari.
+function svShot(x, y, a, sp) {
+  if (eshots.length < 240) eshots.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 4.2, dmg: 12, r: 8, c: 1 });
+}
+function svRing(e, n, off, sp = 170) {
+  for (let i = 0; i < n; i++) svShot(e.x, e.y, off + i / n * Math.PI * 2, sp);
+  sfx('spit');
+}
+function superAI(e, dt, dx, dy, d) {
+  const ph = e.hp > e.maxHp * 0.66 ? 1 : e.hp > e.maxHp * 0.33 ? 2 : 3;
+  e.shield -= dt;
+  if (ph > e.phs) {
+    // ganti fase: kebal sebentar, memanggil pengawal, pemain dapat pisang penyembuh
+    e.phs = ph; e.shield = 2.5; e.st = 'walk'; e.at = 2.6;
+    booms.push({ x: e.x, y: e.y, r: 300, life: 0.35 }); shake = 20; sfx('boss');
+    for (let i = 0; i < 2; i++) pickups.push({ k: 'heal', x: P.x + rand(-110, 110), y: P.y + rand(-110, 110) });
+    const n = ph === 2 ? 5 : 8;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2;
+      spawnEnemy(ph === 2 ? 'shield' : 'ghost', e.x + Math.cos(a) * (e.r + 50), e.y + Math.sin(a) * (e.r + 50));
+    }
+    showBanner(ph === 2 ? 'PROFESOR GULITA MARAH! Fase 2!' : 'MODE KIAMAT! Fase terakhir!', '#ff4fd8');
+  }
+  if (e.st === 'walk') {
+    e.at -= dt;
+    if (e.at > 0 || e.shield > 0) return false;
+    const list = ph === 1 ? ['mis', 'ring', 'sweep'] : ph === 2 ? ['mis', 'tp', 'spiral', 'sweep'] : ['pull', 'mis', 'tp', 'spiral', 'sweep'];
+    const atk = list[e.n++ % list.length];
+    e.at = 3 - 0.5 * ph;
+    if (atk === 'mis') {   // hujan misil: lingkaran merah di tanah, lalu meledak
+      for (let i = 0; i < 3 + 2 * ph; i++) {
+        const a = Math.random() * 7, r = i ? rand(70, 230) : 0, t = 1.1 + i * 0.14;
+        marks.push({ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r, r: 72, t, t0: t, dmg: 20 });
+      }
+      sfx('laser');
+      return false;
+    }
+    e.st = { ring: 'ringT', sweep: 'sweepT', tp: 'tpT', spiral: 'spiral', pull: 'pull' }[atk];
+    e.t = { ring: 0.7, sweep: 1.1, tp: 0.6, spiral: 2.6, pull: 3 }[atk];
+    e.tk = 0;
+    if (atk === 'sweep') { e.dir = Math.random() < 0.5 ? 1 : -1; e.la = Math.atan2(dy, dx) - e.dir * 0.9; }
+    if (atk === 'spiral') e.sa = Math.atan2(dy, dx);
+    if (atk === 'pull') sfx('wind');
+    return true;
+  }
+  e.t -= dt;
+  switch (e.st) {
+    case 'ringT':   // cincin peluru bergelombang
+      if (e.t <= 0) { e.st = 'ring'; e.t = 0; e.c = ph + 1; }
+      break;
+    case 'ring':
+      if (e.t <= 0) { svRing(e, 12 + 2 * ph, e.c * 0.4); e.t = 0.5; if (--e.c <= 0) e.st = 'walk'; }
+      break;
+    case 'spiral':   // peluru berputar seperti kincir
+      e.tk -= dt;
+      if (e.tk <= 0) {
+        e.tk = 0.08; e.sa += 0.24;
+        const arms = ph === 3 ? 3 : 2;
+        for (let i = 0; i < arms; i++) svShot(e.x, e.y, e.sa + i / arms * Math.PI * 2, 185);
+        sfx('spit');
+      }
+      if (e.t <= 0) e.st = 'walk';
+      break;
+    case 'sweepT':
+      if (e.t <= 0) { e.st = 'sweep'; e.t = 2.3; }
+      break;
+    case 'sweep':   // laser raksasa yang menyapu: lewati dengan dash
+      e.la += e.dir * (0.75 + 0.1 * ph) * dt;
+      for (let b = 0; b < (ph === 3 ? 2 : 1); b++) {
+        const ux = Math.cos(e.la + b * Math.PI), uy = Math.sin(e.la + b * Math.PI), al = dx * ux + dy * uy;
+        if (al > 0 && al < SV_BEAM && Math.abs(dx * uy - dy * ux) < 14 + P.r * 0.6) hitPlayer(22);
+      }
+      sfx('zap');
+      if (e.t <= 0) e.st = 'walk';
+      break;
+    case 'tpT':
+      if (e.t <= 0) { e.st = 'phase'; e.t = 1.5; e.cx = P.x; e.cy = P.y; burst(e.x, e.y, 30, '#b06cff', 320); sfx('dash'); }
+      break;
+    case 'phase':   // melompat ke langit lalu menghantam posisi pemain
+      if (e.t > 0.9) { e.cx = P.x; e.cy = P.y; }
+      if (e.t <= 0) {
+        e.x = e.cx; e.y = e.cy; e.st = 'walk';
+        booms.push({ x: e.x, y: e.y, r: SV_SLAM, life: 0.35 }); burst(e.x, e.y, 24, '#ff5c8a', 400);
+        shake = Math.max(shake, 16); sfx('boom');
+        if (Math.hypot(P.x - e.x, P.y - e.y) < SV_SLAM + P.r - 6) hitPlayer(26);
+        svRing(e, 10 + 2 * ph, Math.random() * 7, 150);
+      }
+      break;
+    case 'pull':   // lubang hitam: pemain tersedot, lalu ledakan besar di sekitar robot
+      if (d < 720) { P.x -= dx / d * 105 * dt; P.y -= dy / d * 105 * dt; }
+      if (Math.random() < 0.6) {
+        const a = Math.random() * 7, r = rand(200, 420);
+        parts.push({ x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r, vx: -Math.cos(a) * 420, vy: -Math.sin(a) * 420, life: 0.5, c: '#b06cff', r: rand(2, 5) });
+      }
+      if (e.t <= 0) {
+        e.st = 'walk';
+        booms.push({ x: e.x, y: e.y, r: SV_PULL, life: 0.35 }); shake = Math.max(shake, 16); sfx('boom');
+        if (d < SV_PULL + P.r - 6) hitPlayer(30);
+      }
+      break;
+  }
+  return true;
+}
+
+// ================= Musuh terhipnotis =================
+// Mengejar dan menggigit musuh lain; saat hipnotis habis ia meletup (tetap menjatuhkan kristal).
+function charmedAI(e, dt) {
+  e.charm -= dt; e.flash -= dt; e.biteCd -= dt; e.t2 -= dt;
+  if (e.charm <= 0) { burst(e.x, e.y, 10, '#ff8fd0', 200); killEnemy(e); return; }
+  if (e.t2 <= 0 || !e.tg || e.tg.dead || e.tg.charm > 0) {
+    e.t2 = 0.35; e.tg = null;
+    let bd = 1e9;
+    query(e.x, e.y, 280, o => { const dd = (o.x - e.x) ** 2 + (o.y - e.y) ** 2; if (dd < bd) { bd = dd; e.tg = o; } });
+  }
+  const g = e.tg, tx = g ? g.x : P.x + Math.cos(e.ph) * 70, ty = g ? g.y : P.y + Math.sin(e.ph) * 70;
+  const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy) || 1, sp = Math.max(150, e.spd * 1.6);
+  if (d > (g ? e.r + g.r - 4 : 10)) { e.x += dx / d * sp * dt; e.y += dy / d * sp * dt; }
+  e.face = dx > 0 ? 1 : -1;
+  if (g && d < e.r + g.r + 6 && e.biteCd <= 0) { e.biteCd = 0.4; hurt(g, e.cdmg, 150, dx / d, dy / d); }
+}
+
+// ================= Musuh baru =================
+// Mengembalikan kecepatan jalan musuh pada frame ini (0 = diam, negatif = mundur).
+function mobAI(e, dt, dx, dy, d, sp) {
+  if (e.frz > 0) return 0;   // sedang beku: semua timer ikut berhenti
+  if (e.ai === 'spit') {
+    // menjaga jarak dan menyemburkan lendir yang lambat (bisa dihindari)
+    e.at -= dt;
+    if (e.at <= 0 && d < 400) {
+      e.at = rand(2.4, 3.2);
+      if (eshots.length < 40) {
+        eshots.push({ x: e.x, y: e.y, vx: dx / d * 190, vy: dy / d * 190, life: 2.6, dmg: 9 });
+        e.flash = 0.12; sfx('spit');
+      }
+    }
+    return d < 170 ? -sp * 0.6 : d < 250 ? 0 : sp;
+  }
+  if (e.ai === 'bomb') {
+    // berlari mendekat, berhenti, lalu meledak setelah peringatan singkat
+    if (e.st === 'walk') {
+      if (d < 52) { e.st = 'fuse'; e.t = 0.75; }
+      return sp;
+    }
+    e.t -= dt;
+    if (e.t <= 0) {
+      e.dead = true;
+      explode(e.x, e.y, BOMB_R, 30);   // ledakannya juga melukai musuh lain
+      if (d < BOMB_R + P.r) hitPlayer(18);
+    }
+    return 0;
+  }
+  if (e.ai === 'ghost') {
+    // bergantian: wujud nyata (bisa dipukul) dan menghilang (cepat, kebal, tapi tidak melukai)
+    e.t -= dt;
+    if (e.t <= 0) {
+      if (e.st === 'phase') { e.st = 'walk'; e.t = rand(2.2, 3); }
+      else { e.st = 'phase'; e.t = 1.1; }
+    }
+    return e.st === 'phase' ? sp * 2.3 : sp;
+  }
+  return sp;
+}
+
+// ================= Update =================
+function update(dt) {
+  for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.9; p.vy *= 0.9; p.life -= dt; }
+  parts = parts.filter(p => p.life > 0);
+  if (state !== 'play') return;
+
+  time += dt;
+  shake = Math.max(0, shake - 30 * dt);
+  hurtFlash = Math.max(0, hurtFlash - dt);
+  if (banner) { banner.life -= dt; if (banner.life <= 0) banner = null; }
+  gemPitchT -= dt; if (gemPitchT <= 0) gemPitch = 0;
+
+  if (time >= WIN_TIME) return endGame(true);
+
+  // --- spawning ---
+  spawnAcc += dt * Math.min(12, 0.9 + time / 25) * (vil ? 0.45 : 1);   // fewer mobs during the villain fight
+  while (spawnAcc >= 1) {
+    spawnAcc--;
+    if (enemies.length >= 380) break;
+    const r = Math.random();
+    let k = time > 120 && r < 0.1 ? 'brute' : time > 45 && r < 0.38 ? 'runner' : 'grunt';
+    // sesekali diganti musuh baru yang sudah waktunya muncul
+    if (Math.random() < 0.24) {
+      const [nk, t0, cap] = NEW_MOBS[Math.random() * NEW_MOBS.length | 0];
+      if (time >= t0 && enemies.reduce((n, e) => n + (e.k === nk), 0) < cap) {
+        k = nk;
+        if (!intro[nk]) { intro[nk] = true; showBanner('MUSUH BARU: ' + ET[nk].name + '!', '#ff9f43'); }
+      }
+    }
+    spawnEnemy(k, ...ringPos());
+  }
+  if (time >= nextSwarm && vil) nextSwarm += 60;
+  if (time >= nextSwarm) {
+    nextSwarm += 60;
+    const n = Math.min(70, 20 + Math.floor(time / 12));
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2, d = Math.hypot(VW, VH) / 2 + 30;
+      spawnEnemy(time > 200 && i % 4 === 0 ? 'brute' : 'grunt', P.x + Math.cos(a) * d, P.y + Math.sin(a) * d);
+    }
+    showBanner('GEROMBOLAN DATANG!', '#ff9f43');
+  }
+  // minion elit: besar, berkilau emas, menjatuhkan peti harta
+  if (time >= nextElite) {
+    nextElite += 55;
+    if (!vil) {
+      const e = spawnEnemy(time > 200 ? 'brute' : 'grunt', ...ringPos());
+      e.elite = true; e.hp = e.maxHp = e.hp * 8; e.r *= 1.3; e.dmg *= 1.5; e.xp *= 10; e.spd *= 1.1;
+      showBanner('MINION ELIT MUNCUL! Kalahkan demi peti harta!', '#ffd93b'); sfx('boss');
+    }
+  }
+  if (bossIdx < BOSS_TIMES.length && time >= BOSS_TIMES[bossIdx]) {
+    spawnEnemy('boss', ...ringPos(40));
+    bossIdx++;
+    showBanner('BOSS MINION UNGU!', '#ff5c8a'); sfx('boss'); shake = 10;
+  }
+  if (vilPhase === 0 && time >= VILLAIN_TIME - 12) {
+    vilPhase = 1; showBanner('Tanah bergetar... sesuatu yang BESAR datang!', '#ff9f43'); shake = 8; sfx('boss');
+  }
+  if (vilPhase === 1 && time >= VILLAIN_TIME) {
+    vilPhase = 2;
+    vil = spawnEnemy('villain', ...ringPos(120));
+    showBanner('RAJA MINION UNGU!', '#ff5c8a'); sfx('boss'); shake = 18;
+  }
+  if (vilPhase === 2 && time >= SUPER_TIME - 15) {
+    vilPhase = 3; showBanner('Langit menggelap... PROFESOR GULITA mendekat!', '#ff4fd8'); shake = 10; sfx('boss');
+  }
+  if (vilPhase === 3 && time >= SUPER_TIME) {
+    vilPhase = 4;
+    if (vil) { vil.dead = true; burst(vil.x, vil.y, 40, '#a066e0', 300); }   // raja yang masih hidup disingkirkan bosnya sendiri
+    vil = spawnEnemy('super', ...ringPos(140));
+    showBanner('🤖 PROFESOR GULITA & MEGA-ROBOT! 🤖', '#ff4fd8'); sfx('boss'); shake = 22;
+  }
+
+  // --- player ---
+  let mx = 0, my = 0;
+  if (keys.has('KeyA') || keys.has('ArrowLeft')) mx--;
+  if (keys.has('KeyD') || keys.has('ArrowRight')) mx++;
+  if (keys.has('KeyW') || keys.has('ArrowUp')) my--;
+  if (keys.has('KeyS') || keys.has('ArrowDown')) my++;
+  let ml = Math.hypot(mx, my);
+  if (ml > 0) { mx /= ml; my /= ml; }
+  if (joy) {
+    const dx = joy.x - joy.ox, dy = joy.y - joy.oy, l = Math.hypot(dx, dy);
+    if (l > 6) { const m = Math.min(1, l / 45); mx = dx / l * m; my = dy / l * m; }
+  }
+  // demam pisang: terisi dari mengalahkan musuh, lalu 8 detik tembak 2x lebih cepat & lari lebih kencang
+  if (P.feverT > 0) {
+    P.feverT -= dt;
+    if (Math.random() < 0.5) parts.push({ x: P.x + rand(-14, 14), y: P.y + rand(-10, 20), vx: rand(-30, 30), vy: rand(-90, -40), life: 0.5, c: '#ffe135', r: rand(2, 4) });
+  } else if (P.fever >= P.feverNeed) {
+    P.fever = 0; P.feverN++; P.feverNeed = Math.min(400, 50 + 30 * P.feverN); P.feverT = 8;
+    for (const g of gems) g.pull = true;
+    showBanner('🔥 DEMAM PISANG! 🔥', '#ffe135'); sfx('fever'); shake = 8;
+  }
+  const spd = 165 * (1 + 0.1 * P.pass.shoes + 0.03 * meta.up.spd) * (P.feverT > 0 ? 1.3 : 1);
+  P.x += mx * spd * dt; P.y += my * spd * dt;
+  // dash: melesat cepat & kebal sesaat
+  P.dashCd -= dt;
+  if (wantDash && P.dashCd <= 0) {
+    const l = Math.hypot(mx, my);
+    P.dvx = l ? mx / l : P.face; P.dvy = l ? my / l : 0;
+    P.dashT = 0.18; P.dashCd = DASH_CD; sfx('dash');
+  }
+  wantDash = false;
+  if (P.dashT > 0) {
+    P.dashT -= dt;
+    P.x += P.dvx * 650 * dt; P.y += P.dvy * 650 * dt;
+    parts.push({ x: P.x, y: P.y + rand(-12, 12), vx: 0, vy: 0, life: 0.3, c: '#fff3a0', r: rand(5, 9) });
+  }
+  P.moving = mx !== 0 || my !== 0;
+  if (mx) P.face = mx > 0 ? 1 : -1;
+  if (P.moving) P.walk += dt * 12;
+  P.inv = Math.max(0, P.inv - dt);
+  P.hp = Math.min(P.maxHp, P.hp + 0.6 * P.pass.regen * dt);
+
+  // --- buddy follows just behind the player ---
+  {
+    const tx = P.x - P.face * 46, ty = P.y + 14, bx = tx - B.x, by = ty - B.y, bd = Math.hypot(bx, by);
+    B.moving = bd > 6;
+    if (B.moving) {
+      const st = Math.min(bd, Math.min(bd * 6, spd * 1.3) * dt);
+      B.x += bx / bd * st; B.y += by / bd * st;
+      B.walk += dt * 12;
+      if (P.moving) B.face = P.face;
+    }
+  }
+
+  buildGrid();
+  updateWeapons(dt);
+  if (vilDead) return endGame(true);
+
+  // --- enemies ---
+  const far = Math.hypot(VW, VH) * 0.85;
+  for (const e of enemies) {
+    if (e.dead) continue;
+    if (e.charm > 0) { charmedAI(e, dt); continue; }
+    const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1;
+    if (d > far && !e.big) {
+      const [nx, ny] = ringPos(); e.x = nx; e.y = ny; continue;
+    }
+    let sp = e.spd * (e.slow > 0 ? (e.big ? 0.85 : 0.6) : 1);
+    if (e.k === 'villain') {
+      if (villainAI(e, dt, dx, dy, d)) sp = 0;
+      else if (d > 420) sp *= 2.6;   // catches up when left behind, so it can't be outrun forever
+    } else if (e.k === 'super') {
+      if (superAI(e, dt, dx, dy, d)) sp = 0;
+      else if (d > 420) sp *= 2.6;
+    } else if (e.ai) {
+      sp = mobAI(e, dt, dx, dy, d, sp);
+      if (e.dead) continue;   // peledak sudah meledak
+    }
+    if (e.frz > 0) { sp = 0; e.frz -= dt; }
+    e.x += (dx / d * sp + e.kx) * dt;
+    e.y += (dy / d * sp + e.ky) * dt;
+    e.kx *= 0.85; e.ky *= 0.85;
+    e.face = dx > 0 ? 1 : -1;
+    e.flash -= dt; e.slow -= dt;
+    query(e.x, e.y, e.r, o => {
+      if (o === e) return;
+      const ox = e.x - o.x, oy = e.y - o.y, od = Math.hypot(ox, oy), min = e.r + o.r;
+      if (od > 0 && od < min) {
+        const push = (min - od) * 0.5, wE = e.big ? 0.1 : 1;
+        e.x += ox / od * push * wE; e.y += oy / od * push * wE;
+      }
+    });
+    if (d < e.r + P.r - 4 && e.st !== 'phase') hitPlayer(e.dmg);
+    if (playerDead()) return;
+  }
+  enemies = enemies.filter(e => !e.dead);
+
+  // --- lendir penyembur ---
+  for (const s of eshots) {
+    s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+    if (Math.hypot(s.x - P.x, s.y - P.y) < P.r + (s.c ? 4 : 6)) {
+      s.life = 0; burst(s.x, s.y, 5, s.c ? '#ff4fd8' : '#7be05a', 120);
+      hitPlayer(s.dmg);
+      if (playerDead()) return;
+    }
+  }
+  eshots = eshots.filter(s => s.life > 0);
+  // --- misil Profesor Gulita ---
+  for (const m of marks) {
+    m.t -= dt;
+    if (m.t > 0) continue;
+    booms.push({ x: m.x, y: m.y, r: m.r, life: 0.35 }); burst(m.x, m.y, 8, '#ff5c8a', 240);
+    sfx('boom'); shake = Math.max(shake, 6);
+    if (Math.hypot(P.x - m.x, P.y - m.y) < m.r + P.r - 4) { hitPlayer(m.dmg); if (playerDead()) return; }
+  }
+  marks = marks.filter(m => m.t > 0);
+  for (const a of [bolts, beams, novas]) for (const f of a) f.life -= dt;
+  bolts = bolts.filter(f => f.life > 0); beams = beams.filter(f => f.life > 0); novas = novas.filter(f => f.life > 0);
+
+  // --- gems & pickups ---
+  const mag = 70 * (1 + 0.3 * P.pass.magnet + 0.1 * meta.up.mag);
+  for (const g of gems) {
+    const dx = P.x - g.x, dy = P.y - g.y, d = Math.hypot(dx, dy) || 1;
+    if (d < mag) g.pull = true;
+    if (g.pull) {
+      g.sp += 1200 * dt;
+      g.x += dx / d * Math.min(g.sp * dt, d); g.y += dy / d * Math.min(g.sp * dt, d);
+      if (d < P.r + 6) {
+        g.got = true;
+        if (g.c) { runCoins += g.v; sfx('coin'); continue; }
+        gemPitch = Math.min(40, gemPitch + 1); gemPitchT = 0.6; sfx('gem');
+        addXp(g.v);
+      }
+    }
+  }
+  gems = gems.filter(g => !g.got);
+  for (const p of pickups.slice()) {
+    const d = Math.hypot(P.x - p.x, P.y - p.y);
+    if (d < P.r + 18) {
+      p.got = true;
+      const say = (s, c) => texts.push({ x: P.x, y: P.y - 40, s, life: 1, c, sz: 18 });
+      if (p.k === 'heal') {
+        P.hp = Math.min(P.maxHp, P.hp + 30); sfx('heal'); say('+30 ❤', '#7dff9a');
+      } else if (p.k === 'mag') {
+        for (const g of gems) g.pull = true;
+        sfx('heal'); say('MAGNET!', '#7fd3ff');
+      } else if (p.k === 'nuke') {
+        // bom layar: semua musuh biasa di layar langsung kalah
+        booms.push({ x: P.x, y: P.y, r: Math.hypot(VW, VH) / 2, life: 0.35 });
+        shake = 18; sfx('boom'); say('BOOOM!', '#ffb347');
+        for (const e of enemies.slice()) {
+          if (e.dead || Math.abs(e.x - P.x) > VW / 2 + 40 || Math.abs(e.y - P.y) > VH / 2 + 40) continue;
+          if (e.big || e.elite) hurt(e, 200, 0, 0, 0); else killEnemy(e);
+        }
+        enemies = enemies.filter(e => !e.dead);
+      } else if (p.k === 'clock') {
+        // jam beku: waktu berhenti untuk semua musuh
+        novas.push({ x: P.x, y: P.y, r: Math.hypot(VW, VH) / 2, life: 0.4 });
+        sfx('ice'); say('WAKTU BEKU!', '#bfeaff');
+        for (const e of enemies) { if (e.big) e.slow = 4; else e.frz = 4; }
+      } else {
+        chestQ++; runCoins += 5; sfx('chest'); say('+5 🪙', '#ffd93b');
+      }
+    }
+  }
+  pickups = pickups.filter(p => !p.got);
+  if (chestQ > 0 && state === 'play') openLevelUp();
+
+  for (const s of texts) { s.y -= 35 * dt; s.life -= dt; }
+  texts = texts.filter(s => s.life > 0);
+  for (const b of booms) b.life -= dt;
+  booms = booms.filter(b => b.life > 0);
+}
+
+// ================= Render =================
+function hash(a, b) {
+  let h = (a * 374761393 + b * 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+function drawGround(cx, cy) {
+  const T = 96, x0 = Math.floor(cx / T), y0 = Math.floor(cy / T);
+  for (let tx = x0; tx <= x0 + Math.ceil(VW / T) + 1; tx++) for (let ty = y0; ty <= y0 + Math.ceil(VH / T) + 1; ty++) {
+    const sx = tx * T - cx, sy = ty * T - cy;
+    ctx.fillStyle = (tx + ty) & 1 ? '#7cc46a' : '#77bd65';
+    ctx.fillRect(sx, sy, T + 1, T + 1);
+    const h = hash(tx, ty);
+    if (h < 0.18) {
+      const fx = sx + 20 + h * 300, fy = sy + 20 + hash(ty, tx) * 56;
+      ctx.fillStyle = ['#fff', '#ffd93b', '#ff8fab'][Math.floor(h * 100) % 3];
+      for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(fx + Math.cos(i * 1.26) * 4, fy + Math.sin(i * 1.26) * 4, 3, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#f4a300'; ctx.beginPath(); ctx.arc(fx, fy, 2.5, 0, 7); ctx.fill();
+    } else if (h < 0.45) {
+      const gx = sx + hash(tx * 3, ty) * 80, gy = sy + hash(tx, ty * 3) * 80;
+      ctx.strokeStyle = '#5ea34f'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 3, gy - 8); ctx.moveTo(gx + 3, gy); ctx.lineTo(gx + 4, gy - 9); ctx.moveTo(gx + 6, gy); ctx.lineTo(gx + 10, gy - 6); ctx.stroke();
+    }
+  }
+}
+
+function drawBanana(x, y, rot, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#8a6400'; ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.arc(0, -6, 10, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
+  ctx.strokeStyle = '#ffe135'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(0, -6, 10, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
+  ctx.fillStyle = '#5a3d0a'; ctx.beginPath(); ctx.arc(8.5, -0.5, 2, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function drawSprite(sp, x, y, face, bob, tilt, sc = 1) {
+  ctx.save(); ctx.translate(x, y + bob); ctx.rotate(tilt); ctx.scale(face * sc, sc);
+  ctx.drawImage(sp.c, -sp.S / 2, -sp.S / 2, sp.S, sp.S);
+  ctx.restore();
+}
+
+function bar(x, y, w, h, frac, col, bg = 'rgba(0,0,0,.5)') {
+  ctx.fillStyle = bg; rr(ctx, x - 1, y - 1, w + 2, h + 2, (h + 2) / 2); ctx.fill();
+  if (frac > 0) { ctx.fillStyle = col; rr(ctx, x, y, Math.max(h, w * frac), h, h / 2); ctx.fill(); }
+}
+
+function txt(s, x, y, size, align = 'left', col = '#fff') {
+  ctx.font = `900 ${size}px system-ui,"Segoe UI",sans-serif`;
+  ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, size / 5); ctx.strokeStyle = '#1d1233';
+  ctx.strokeText(s, x, y); ctx.fillStyle = col; ctx.fillText(s, x, y);
+}
+
+function render() {
+  const k = zoom * dpr, now = performance.now() / 1000;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  const sx = shake ? (Math.random() - 0.5) * shake : 0, sy = shake ? (Math.random() - 0.5) * shake : 0;
+  const camX = P.x - VW / 2 + sx, camY = P.y - VH / 2 + sy;
+  drawGround(camX, camY);
+  if (vilPhase >= 3) {   // langit menggelap saat super villain datang
+    ctx.fillStyle = `rgba(35,5,60,${Math.max(0, Math.min(0.4, (time - SUPER_TIME + 15) / 15 * 0.4))})`; ctx.fillRect(0, 0, VW, VH);
+  }
+
+  ctx.save(); ctx.translate(-camX, -camY);
+
+  // aura demam pisang
+  if (P.feverT > 0) {
+    const rad = 62 + 8 * Math.sin(now * 10);
+    const g = ctx.createRadialGradient(P.x, P.y, 8, P.x, P.y, rad);
+    g.addColorStop(0, 'rgba(255,225,53,.55)'); g.addColorStop(1, 'rgba(255,225,53,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(P.x, P.y, rad, 0, 7); ctx.fill();
+  }
+
+  // gems & pickups
+  for (const g of gems) {
+    if (g.c) {   // koin
+      ctx.fillStyle = '#ffd93b'; ctx.strokeStyle = '#8a6400'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(g.x, g.y, 5.5 * Math.abs(Math.cos(now * 4 + g.x)) + 1, 6, 0, 0, 7); ctx.fill(); ctx.stroke();
+      continue;
+    }
+    const s = g.v >= 15 ? 8 : g.v >= 5 ? 6.5 : 5;
+    ctx.fillStyle = g.v >= 15 ? '#ff5c8a' : g.v >= 5 ? '#4ade80' : '#4fc3f7';
+    ctx.beginPath(); ctx.moveTo(g.x, g.y - s); ctx.lineTo(g.x + s * 0.7, g.y); ctx.lineTo(g.x, g.y + s); ctx.lineTo(g.x - s * 0.7, g.y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(g.x - 1, g.y - s * 0.6, 2, s * 0.6);
+  }
+  for (const p of pickups) {
+    const b = Math.sin(now * 4 + p.x) * 3;
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(p.x, p.y + b, 16, 0, 7); ctx.fill();
+    if (p.k === 'heal') drawBanana(p.x, p.y + b + 4, 0, 1.4);
+    else {
+      if (p.k === 'chest') { ctx.fillStyle = `rgba(255,217,59,${0.35 + 0.2 * Math.sin(now * 6)})`; ctx.beginPath(); ctx.arc(p.x, p.y + b, 24, 0, 7); ctx.fill(); }
+      ctx.font = (p.k === 'chest' ? 30 : 22) + 'px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+      ctx.fillText({ mag: '🧲', nuke: '💣', clock: '⏰', chest: '🎁' }[p.k], p.x, p.y + b);
+    }
+  }
+
+  // gelombang beku
+  for (const n of novas) {
+    const f = 1 - n.life / 0.4;
+    ctx.fillStyle = `rgba(${n.c || '150,220,255'},${0.22 * (1 - f)})`; ctx.beginPath(); ctx.arc(n.x, n.y, n.r * (0.3 + 0.7 * f), 0, 7); ctx.fill();
+    ctx.strokeStyle = `rgba(${n.c || '225,248,255'},${1 - f})`; ctx.lineWidth = 5; ctx.stroke();
+  }
+  // tanda bahaya serangan Profesor Gulita
+  for (const m of marks) {
+    ctx.fillStyle = 'rgba(255,40,40,.14)'; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,60,60,.8)'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,40,40,.3)'; ctx.beginPath(); ctx.arc(m.x, m.y, m.r * Math.max(0, Math.min(1, 1 - m.t / m.t0)), 0, 7); ctx.fill();
+  }
+  if (vil && vil.k === 'super') {
+    const e = vil, circ = (x, y, r, f) => {
+      ctx.fillStyle = 'rgba(255,40,40,.14)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,60,60,.85)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,40,40,.28)'; ctx.beginPath(); ctx.arc(x, y, r * Math.max(0, Math.min(1, f)), 0, 7); ctx.fill();
+    };
+    if (e.st === 'phase') {
+      const k = Math.max(0.1, 1.1 - e.t / 3);
+      circ(e.cx, e.cy, SV_SLAM, 1 - e.t / 1.5);
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(e.cx, e.cy, e.r * k, e.r * 0.4 * k, 0, 0, 7); ctx.fill();
+    } else if (e.st === 'pull') {
+      circ(e.x, e.y, SV_PULL, 1 - e.t / 3);
+      ctx.strokeStyle = 'rgba(176,108,255,.55)'; ctx.lineWidth = 3;
+      for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(e.x, e.y, 60 + 380 * (1 - (now * 0.9 + i / 3) % 1), 0, 7); ctx.stroke(); }
+    } else if (e.st === 'sweepT') {
+      for (let b = 0; b < (e.phs === 3 ? 2 : 1); b++) {
+        const a = e.la + b * Math.PI;
+        ctx.fillStyle = 'rgba(255,40,40,.1)'; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, SV_BEAM, a, a + e.dir * 1.9, e.dir < 0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,60,60,.85)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(a) * SV_BEAM, e.y + Math.sin(a) * SV_BEAM); ctx.stroke();
+      }
+    }
+  }
+
+  // villain attack warnings on the ground
+  if (vil && vil.k === 'villain') {
+    if (vil.st === 'stompT') {
+      const f = 1 - vil.t / 1.2;
+      ctx.fillStyle = 'rgba(255,40,40,.14)'; ctx.beginPath(); ctx.arc(vil.x, vil.y, STOMP_R, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,60,60,.8)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,40,40,.28)'; ctx.beginPath(); ctx.arc(vil.x, vil.y, STOMP_R * f, 0, 7); ctx.fill();
+    } else if (vil.st !== 'walk') {
+      ctx.strokeStyle = 'rgba(255,40,40,.28)'; ctx.lineWidth = vil.r * 2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(vil.x, vil.y); ctx.lineTo(vil.x + vil.cx * 340, vil.y + vil.cy * 340); ctx.stroke();
+    }
+  }
+
+  // enemies (sorted by y for depth) + player + buddy
+  const list = enemies.slice();
+  list.push(P, B);
+  list.sort((a, b) => a.y - b.y);
+  for (const e of list) {
+    if (e === B) {
+      const bob = B.moving ? -Math.abs(Math.sin(B.walk)) * 4 : Math.sin(now * 3 + 1) * 1;
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(B.x, B.y + 18, 12, 4, 0, 0, 7); ctx.fill();
+      drawSprite(BSPR, B.x, B.y, B.face, bob, B.moving ? Math.sin(B.walk) * 0.08 : 0);
+      continue;
+    }
+    if (e === P) {
+      if (P.inv > 0 && Math.floor(now * 20) % 2) continue;
+      const bob = P.moving ? -Math.abs(Math.sin(P.walk)) * 4 : Math.sin(now * 3) * 1;
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(P.x, P.y + 22, 14, 5, 0, 0, 7); ctx.fill();
+      drawSprite(P.inv > 0.3 ? PSPR_F : PSPR, P.x, P.y, P.face, bob, P.moving ? Math.sin(P.walk) * 0.08 : 0);
+      continue;
+    }
+    const d = ET[e.k], sc = e.elite ? 1.35 : 1;
+    if (e.k === 'super') {
+      if (e.st === 'phase') continue;   // sedang di langit
+      ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + d.size * 0.5, e.r, e.r * 0.3, 0, 0, 7); ctx.fill();
+      drawSprite(e.flash > 0 || (e.st.endsWith('T') && Math.floor(now * 10) % 2) ? d.sprF : d.spr, e.x, e.y, e.face, Math.sin(now * 3) * 6, 0);
+      if (e.shield > 0) {
+        ctx.fillStyle = 'rgba(120,220,255,.18)'; ctx.strokeStyle = `rgba(190,240,255,${0.6 + 0.4 * Math.sin(now * 14)})`; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r * 1.5, 0, 7); ctx.fill(); ctx.stroke();
+      }
+      continue;
+    }
+    if (e.charm > 0) {   // musuh terhipnotis: lingkaran pink di kakinya
+      ctx.fillStyle = `rgba(255,120,200,${0.45 + 0.2 * Math.sin(now * 8)})`;
+      ctx.beginPath(); ctx.ellipse(e.x, e.y + d.size * 0.48, e.r * 1.5, e.r * 0.6, 0, 0, 7); ctx.fill();
+    }
+    if (e.elite) {   // kilau emas minion elit
+      ctx.fillStyle = `rgba(255,217,59,${0.4 + 0.2 * Math.sin(now * 6)})`;
+      ctx.beginPath(); ctx.ellipse(e.x, e.y + d.size * 0.48 * sc, e.r * 1.6, e.r * 0.6, 0, 0, 7); ctx.fill();
+    }
+    if (e.st === 'fuse') {   // peringatan ledakan minion peledak
+      ctx.fillStyle = 'rgba(255,40,40,.2)'; ctx.beginPath(); ctx.arc(e.x, e.y, BOMB_R, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,60,60,.8)'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + d.size * 0.48 * sc, e.r, e.r * 0.35, 0, 0, 7); ctx.fill();
+    const warn = ((e.k === 'villain' && e.st.endsWith('T')) || e.st === 'fuse') && Math.floor(now * 10) % 2;
+    if (e.ai === 'ghost') ctx.globalAlpha = e.st === 'phase' ? 0.28 : 0.88;
+    const still = e.frz > 0 ? 0 : 1;
+    drawSprite(e.flash > 0 || warn ? d.sprF : d.spr, e.x, e.y, e.face, -Math.abs(Math.sin(now * 10 + e.ph)) * 3 * still, Math.sin(now * 10 + e.ph) * 0.1 * still, sc);
+    ctx.globalAlpha = 1;
+    if (e.armor) {   // perisai minion baja
+      const hx = e.x + e.face * e.r * 0.8, hy = e.y + 6;
+      ctx.fillStyle = '#c3ced9'; ctx.strokeStyle = '#3d4a5a'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(hx - 10, hy - 14); ctx.lineTo(hx + 10, hy - 14); ctx.lineTo(hx + 10, hy + 2);
+      ctx.quadraticCurveTo(hx + 8, hy + 14, hx, hy + 18); ctx.quadraticCurveTo(hx - 8, hy + 14, hx - 10, hy + 2);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ff8c1a'; ctx.beginPath(); ctx.arc(hx, hy, 3.5, 0, 7); ctx.fill();
+    }
+    if (e.charm > 0) txt('♪', e.x + Math.sin(now * 6 + e.ph) * 5, e.y - d.size * 0.75 - (now * 20 + e.ph * 9) % 10, 16, 'center', '#ff8fd0');
+    if (e.frz > 0) {   // balok es
+      ctx.fillStyle = 'rgba(150,220,255,.45)'; ctx.strokeStyle = 'rgba(230,250,255,.9)'; ctx.lineWidth = 1.5;
+      rr(ctx, e.x - e.r - 3, e.y - d.size * 0.55, e.r * 2 + 6, d.size * 1.1, 6); ctx.fill(); ctx.stroke();
+    }
+    if (e.big || e.elite || ((e.k === 'brute' || d.bar) && e.hp < e.maxHp)) bar(e.x - e.r, e.y - d.size * 0.72 * sc, e.r * 2, 5, e.hp / e.maxHp, e.elite ? '#ffd93b' : '#ff5c8a');
+  }
+
+  // tornado
+  for (const t of twisters) {
+    const al = Math.min(1, t.life * 2);
+    for (let i = 0; i < 6; i++) {
+      const f = i / 5, w = t.rad * (0.3 + 0.7 * f);
+      ctx.fillStyle = `rgba(235,246,255,${(0.2 + 0.1 * f) * al})`; ctx.strokeStyle = `rgba(255,255,255,${0.55 * al})`; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(t.x + Math.sin(now * 9 + i * 1.1) * 6, t.y + 16 - f * t.rad * 1.2, w, w * 0.3, 0, 0, 7); ctx.fill(); ctx.stroke();
+    }
+    ctx.globalAlpha = al;
+    for (let i = 0; i < 2; i++) drawBanana(t.x + Math.cos(now * 8 + i * 3.14) * t.rad * 0.6, t.y - t.rad * (0.3 + 0.5 * i) + Math.sin(now * 8 + i * 3.14) * 6, now * 12, 0.9);
+    ctx.globalAlpha = 1;
+  }
+
+  // projectiles
+  for (const s of shots) {
+    if (s.k === 'banana') drawBanana(s.x, s.y, s.rot, 1.1);
+    else {
+      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(Math.atan2(s.vy, s.vx));
+      ctx.fillStyle = '#ff6b35'; ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(-18 - Math.random() * 6, 0); ctx.lineTo(-10, 4); ctx.fill();
+      ctx.fillStyle = '#ffe135'; rr(ctx, -10, -5, 18, 10, 5); ctx.fill();
+      ctx.strokeStyle = '#8a6400'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#e94f37'; ctx.beginPath(); ctx.moveTo(8, -5); ctx.lineTo(14, 0); ctx.lineTo(8, 5); ctx.fill();
+      ctx.restore();
+    }
+  }
+  // lendir musuh
+  for (const s of eshots) {
+    ctx.fillStyle = s.c ? '#ff4fd8' : '#7be05a'; ctx.strokeStyle = s.c ? '#5a0a4a' : '#2c6b22'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r || 7, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(s.x - 2, s.y - 2, 2, 0, 7); ctx.fill();
+  }
+  // misil yang jatuh + laser raksasa Profesor Gulita
+  for (const m of marks) {
+    if (m.t > 0.8) continue;
+    const y = m.y - m.t * 560;
+    ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.moveTo(m.x - 4, y - 14); ctx.lineTo(m.x, y - 30 - Math.random() * 8); ctx.lineTo(m.x + 4, y - 14); ctx.fill();
+    ctx.fillStyle = '#ff4fd8'; ctx.strokeStyle = '#5a0a4a'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(m.x, y - 6, 6, 13, 0, 0, 7); ctx.fill(); ctx.stroke();
+  }
+  ctx.lineCap = 'round';
+  if (vil && vil.k === 'super' && vil.st === 'sweep') {
+    for (let b = 0; b < (vil.phs === 3 ? 2 : 1); b++) {
+      const a = vil.la + b * Math.PI, x2 = vil.x + Math.cos(a) * SV_BEAM, y2 = vil.y + Math.sin(a) * SV_BEAM;
+      ctx.strokeStyle = 'rgba(255,40,120,.85)'; ctx.lineWidth = 24 + Math.random() * 8;
+      ctx.beginPath(); ctx.moveTo(vil.x, vil.y); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 9;
+      ctx.beginPath(); ctx.moveTo(vil.x, vil.y); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+  }
+  // laser
+  for (const b of beams) {
+    const f = b.life / 0.2, x2 = b.x + b.ux * b.len, y2 = b.y + b.uy * b.len;
+    ctx.globalAlpha = Math.min(1, f * 1.5);
+    ctx.strokeStyle = '#ff3b3b'; ctx.lineWidth = b.w * (0.4 + 0.6 * f);
+    ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = b.w * 0.35 * f;
+    ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+  // petir (bergerigi acak tiap frame supaya berkedip)
+  ctx.lineJoin = 'round';
+  for (const b of bolts) {
+    ctx.globalAlpha = Math.min(1, b.life * 8);
+    ctx.beginPath(); ctx.moveTo(b.pts[0][0], b.pts[0][1]);
+    for (let i = 1; i < b.pts.length; i++) {
+      const [x0, y0] = b.pts[i - 1], [x1, y1] = b.pts[i];
+      for (let j = 1; j < 4; j++) ctx.lineTo(x0 + (x1 - x0) * j / 4 + rand(-9, 9), y0 + (y1 - y0) * j / 4 + rand(-9, 9));
+      ctx.lineTo(x1, y1);
+    }
+    ctx.strokeStyle = 'rgba(120,200,255,.6)'; ctx.lineWidth = 8; ctx.stroke();
+    ctx.strokeStyle = '#fffbd0'; ctx.lineWidth = 2.5; ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  for (const b of booms) {
+    const f = 1 - b.life / 0.35;
+    ctx.globalAlpha = 1 - f;
+    ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * (0.4 + 0.6 * f), 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.5 * (1 - f), 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  for (const p of parts) {
+    ctx.globalAlpha = Math.min(1, p.life * 2.5); ctx.fillStyle = p.c;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  for (const s of texts) { ctx.globalAlpha = Math.min(1, s.life * 3); txt(s.s, s.x, s.y, s.sz, 'center', s.c); }
+  ctx.globalAlpha = 1;
+
+  bar(P.x - 20, P.y + 30, 40, 5, P.hp / P.maxHp, '#ff4d4d');
+  if (P.dashCd > 0) bar(P.x - 20, P.y + 39, 40, 3, 1 - P.dashCd / DASH_CD, '#7fd3ff');
+  ctx.restore();
+  dashBtn.classList.toggle('cd', P.dashCd > 0);
+
+  // ---- HUD ----
+  if (hurtFlash > 0) {
+    const g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.3, VW / 2, VH / 2, Math.max(VW, VH) * 0.7);
+    g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(255,0,0,${hurtFlash * 1.6})`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+  }
+  if (state === 'menu') return;
+
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, 0, VW, 12);
+  ctx.fillStyle = '#4fc3f7'; ctx.fillRect(0, 0, VW * (P.xp / P.xpNext), 12);
+  txt('Lv ' + P.lvl, 12, 30, 18, 'left', '#4fc3f7');
+  bar(64, 23, 130, 13, P.hp / P.maxHp, '#ff4d4d');
+  txt(Math.ceil(P.hp) + '/' + P.maxHp, 129, 30, 11, 'center');
+
+  let ix = 14;
+  for (const k in P.weapons) {
+    ctx.font = '20px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(WDEF[k].ic, ix, 58); txt('' + P.weapons[k], ix + 22, 66, 11, 'left', '#ffd93b'); ix += 40;
+  }
+
+  txt(fmt(time), VW / 2, 36, 28, 'center', time > WIN_TIME - 30 ? '#7dff9a' : '#fff');
+  txt('☠ ' + kills + '   🪙 ' + runCoins, VW / 2, 62, 15, 'center', '#e0c8ff');
+
+  // meteran demam pisang
+  const fv = P.feverT > 0;
+  bar(14, 84, 180, 8, fv ? P.feverT / 8 : Math.min(1, P.fever / P.feverNeed), fv && Math.floor(now * 8) % 2 ? '#fff' : '#ffe135');
+  txt(fv ? '🔥 DEMAM PISANG!' : '🔥', fv ? 14 : 200, fv ? 100 : 88, 12, 'left', '#ffe135');
+  if (P.revive > 0) txt('💖', 204, 30, 14, 'left');
+
+  const boss = vil || enemies.find(e => e.k === 'boss');
+  if (boss) {
+    const sv = boss.k === 'super';
+    txt(sv ? '🤖 PROFESOR GULITA — FASE ' + boss.phs + '/3' : vil ? '👑 RAJA MINION UNGU' : 'BOSS', VW / 2, VH - 38, 14, 'center', sv ? '#ff4fd8' : '#ff5c8a');
+    bar(VW / 2 - 140, VH - 26, 280, 10, boss.hp / boss.maxHp, sv ? '#ff4fd8' : '#ff5c8a');
+  }
+
+  if (banner) {
+    ctx.globalAlpha = Math.min(1, banner.life * 2);
+    txt(banner.s, VW / 2, VH * 0.28, Math.min(40, VW / 14), 'center', banner.c);
+    ctx.globalAlpha = 1;
+  }
+
+  if (joy) {
+    const ox = joy.ox / zoom, oy = joy.oy / zoom, dx = joy.x - joy.ox, dy = joy.y - joy.oy, l = Math.hypot(dx, dy), m = Math.min(l, 45);
+    ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ox, oy, 50 / zoom, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,217,59,.8)';
+    ctx.beginPath(); ctx.arc(ox + (l ? dx / l * m : 0) / zoom, oy + (l ? dy / l * m : 0) / zoom, 22 / zoom, 0, 7); ctx.fill();
+  }
+}
+
+// ================= Screens =================
+const ovs = ['menu', 'lvl', 'pause', 'over', 'shop'].reduce((o, id) => (o[id] = document.getElementById(id), o), {});
+const dashBtn = document.getElementById('dashBtn');
+function show(id) {
+  for (const k in ovs) ovs[k].classList.toggle('show', k === id);
+  dashBtn.style.display = id === null ? 'block' : 'none';
+}
+
+// ---- toko upgrade permanen ----
+let shopFrom = 'menu';
+function openShop(from) { shopFrom = from; renderShop(); show('shop'); }
+function renderShop() {
+  document.getElementById('coinTxt').textContent = '🪙 ' + meta.coins + ' koin';
+  const el = document.getElementById('shopList');
+  el.innerHTML = '';
+  for (const k in SHOP) {
+    const s = SHOP[k], l = meta.up[k], cost = s.cost * (l + 1), full = l >= s.max;
+    const row = document.createElement('div');
+    row.className = 'srow';
+    row.innerHTML = `<div class="ic">${s.ic}</div><div class="inf"><b>${s.name} <small>(${l}/${s.max})</small></b>${s.desc}</div>`;
+    const b = document.createElement('button');
+    b.textContent = full ? 'MAKS' : '🪙 ' + cost;
+    b.disabled = full || meta.coins < cost;
+    b.onclick = () => { meta.coins -= cost; meta.up[k]++; saveMeta(); sfx('chest'); renderShop(); };
+    row.appendChild(b);
+    el.appendChild(row);
+  }
+}
+
+function statRows(rows) { return rows.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join(''); }
+
+// prac = true: mode latihan, langsung ke Profesor Gulita dengan 40 upgrade acak
+function startGame(prac) {
+  reset();
+  practice = prac === true;
+  if (practice) {
+    time = SUPER_TIME - 16; vilPhase = 2; bossIdx = BOSS_TIMES.length; nextSwarm = time + 45; nextElite = time + 30;
+    for (let i = 0; i < 40; i++) { applyOpt(buildOptions()[0]); P.lvl++; }
+    P.xpNext = xpNeeded(P.lvl); P.hp = P.maxHp;
+    showBanner('LATIHAN: bersiap melawan Profesor Gulita!', '#ff4fd8');
+  }
+  state = 'play'; show(null); sfx('lvl');
+}
+
+function endGame(win) {
+  state = 'over';
+  const rec = !practice && (time > best.time || (win && kills > best.kills));
+  if (rec) { best = { time: Math.min(time, WIN_TIME), kills }; try { localStorage.setItem('ms_best', JSON.stringify(best)); } catch (e) {} }
+  document.getElementById('overTitle').textContent = win ? 'KAMU MENANG! 🍌' : 'KAMU KALAH!';
+  document.getElementById('overMsg').textContent = win
+    ? (vilDead ? 'Profesor Gulita dan Mega-Robotnya hancur! Kamu dan sahabatmu menyelamatkan dunia. Banana!'
+               : 'Kamu berhasil bertahan 30 menit melawan pasukan minion ungu. Banana!')
+    : (rec ? '★ Rekor baru! ★ ' : '') + (vilPhase === 4 ? 'Profesor Gulita terlalu kuat... coba lagi!' : 'Minion ungu terlalu banyak... coba lagi!');
+  // mode latihan hanya memberi koin yang dipungut
+  const earned = practice ? runCoins : runCoins + Math.floor(time / 60) * 2 + (win ? 50 : 0) + (vilDead ? 100 : 0);
+  meta.coins += earned; saveMeta();
+  document.getElementById('overStats').innerHTML = statRows([
+    ['Waktu', fmt(time)], ['Level', P.lvl], ['Musuh dikalahkan', kills], ['Rekor waktu', fmt(best.time)],
+    ['Koin didapat', '🪙 +' + earned], ['Total koin', '🪙 ' + meta.coins],
+  ]);
+  if (!win) { burst(P.x, P.y, 30, '#ffd93b', 260); sfx('boom'); }
+  show('over');
+  updateBestTxt();
+}
+
+function togglePause() {
+  if (state === 'play') {
+    state = 'pause';
+    const w = Object.keys(P.weapons).map(k => [WDEF[k].ic + ' ' + WDEF[k].name, 'Lv ' + P.weapons[k]]);
+    const p = Object.keys(P.pass).filter(k => P.pass[k]).map(k => [PDEF[k].ic + ' ' + PDEF[k].name, 'Lv ' + P.pass[k]]);
+    document.getElementById('pauseStats').innerHTML = statRows([['Waktu', fmt(time)], ['Musuh dikalahkan', kills], ...w, ...p]);
+    show('pause');
+  } else if (state === 'pause') { state = 'play'; show(null); }
+}
+
+function updateBestTxt() {
+  document.getElementById('bestTxt').textContent = best.time ? `Rekor: bertahan ${fmt(best.time)} • ${best.kills} musuh` : '';
+}
+updateBestTxt();
+
+// menu preview
+(() => {
+  const pv = document.getElementById('pv'), g = pv.getContext('2d');
+  const put = (sp, x, y, s, flip) => { g.save(); g.translate(x, y); g.scale(flip ? -s : s, s); g.drawImage(sp.c, -sp.S / 2, -sp.S / 2, sp.S, sp.S); g.restore(); };
+  put(ET.grunt.spr, 90, 150, 2.2, true);
+  put(ET.brute.spr, 470, 125, 2, true);
+  put(ET.runner.spr, 560, 175, 2, true);
+  put(BSPR, 205, 160, 2.6);
+  put(PSPR, 300, 130, 3.4);
+})();
+
+// ================= Input =================
+addEventListener('keydown', e => {
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+  keys.add(e.code);
+  if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+  else if (e.code === 'KeyM') toggleMute();
+  else if (state === 'lvl' && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) choose(+e.code.slice(5) - 1);
+  else if ((e.code === 'Space' || e.code === 'ShiftLeft') && state === 'play') { if (!e.repeat) wantDash = true; }
+  else if ((e.code === 'Enter' || e.code === 'Space') && (state === 'menu' || state === 'over') && !ovs.shop.classList.contains('show')) startGame();
+});
+dashBtn.addEventListener('pointerdown', e => { e.preventDefault(); if (state === 'play') wantDash = true; });
+document.getElementById('shopBtn').addEventListener('click', () => openShop('menu'));
+document.getElementById('pracBtn').addEventListener('click', () => startGame(true));
+document.getElementById('shopBtn2').addEventListener('click', () => openShop('over'));
+document.getElementById('shopBack').addEventListener('click', () => show(shopFrom));
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+
+cv.addEventListener('pointerdown', e => {
+  if (state !== 'play') return;
+  e.preventDefault();
+  joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY };
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove', e => { if (joy && e.pointerId === joy.id) { joy.x = e.clientX; joy.y = e.clientY; } });
+['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, e => { if (joy && e.pointerId === joy.id) joy = null; }));
+
+const muteBtn = document.getElementById('muteBtn');
+function toggleMute() { muted = !muted; muteBtn.textContent = muted ? '×' : '♪'; }
+muteBtn.addEventListener('click', e => { e.currentTarget.blur(); toggleMute(); });
+document.getElementById('pauseBtn').addEventListener('click', e => { e.currentTarget.blur(); togglePause(); });
+document.getElementById('resumeBtn').addEventListener('click', togglePause);
+document.getElementById('playBtn').addEventListener('click', () => startGame());
+document.getElementById('againBtn').addEventListener('click', () => startGame(practice));
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
+
+// ================= Loop =================
+reset();
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000);
+  last = now;
+  update(dt);
+  render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+<script src="../../lib/beranda.js" data-pos="top:82px;right:12px"></script>
+</body>
+</html>
